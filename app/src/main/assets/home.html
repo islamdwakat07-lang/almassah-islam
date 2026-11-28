@@ -43,6 +43,14 @@ body.leaving .screen{opacity:0;transition:opacity .18s}
 .nb.on+.nb{border-inline-start:0}
 .nbar .nb .ti{width:46px;height:38px}.nbar .nb .ti svg{width:38px;height:38px}.nbar .nb{font-size:11px;gap:3px}.nbar .nb .lb{white-space:normal;line-height:1.2;min-height:2.4em;display:flex;align-items:flex-start;justify-content:center}
 @media (min-width:1100px){.nbar{max-width:none}}
+/* ---------- البطاقات: لوحات عاجية بحواف ذهبية على خلفية زمردية موحّدة ---------- */
+.cards{background:radial-gradient(130% 60% at 50% 0%,#0f4a2e 0%,#0a3522 45%,#062617 100%)}
+.screen{background:#062617}
+.card{margin:9px 12px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1.6px #e6c35f,0 0 0 3px rgba(12,59,38,.9),0 12px 22px -12px rgba(0,0,0,.85),0 2px 0 3px rgba(243,220,147,.18);transition:transform .16s,box-shadow .16s;transform:translateZ(0)}
+.card:first-child{margin-top:4px}
+.card:active{transform:scale(.975);box-shadow:0 0 0 2px #fff3c2,0 0 18px -2px rgba(230,195,95,.75),0 6px 14px -10px rgba(0,0,0,.8)}
+.card .hit:active{background:rgba(255,236,170,.12);box-shadow:none}
+.cards::after{content:"";display:block;height:6px}
 /* ---------- النوافذ المنبثقة ---------- */
 .sheet-bg{position:fixed;inset:0;z-index:30;background:rgba(5,25,15,.55);opacity:0;pointer-events:none;transition:opacity .25s}
 .sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:82vh;overflow:auto;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
@@ -128,57 +136,44 @@ body.open .sheet-bg{opacity:1;pointer-events:auto}
   <img class="sky" src="img/ui-sky.jpg" alt="دقة .. احترافية .. لنتائج أفضل">
 </aside>
 <main class="cards">
-  <div class="gap" style="background-image:url(img/ui-g1.png)"></div>
-  <div class="ui"><img src="img/ui-p16d.jpg" alt="">
-    <a class="hit" href="madani/index.html" aria-label="فحص الأرض" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p16d.jpg" alt="">
+    <a class="hit" href="madani/index.html" aria-label="فحص الأرض" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g2.png)"></div>
-  <div class="ui"><img src="img/ui-p5d.jpg" alt="">
-    <a class="hit" href="govmap/index.html" aria-label="GOV إسلام" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p5d.jpg" alt="">
+    <a class="hit" href="govmap/index.html" aria-label="GOV إسلام" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p6.jpg" alt="">
-    <a class="hit" href="geomolg/index.html" aria-label="GEO إسلام" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p6.jpg" alt="">
+    <a class="hit" href="geomolg/index.html" aria-label="GEO إسلام" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p4.jpg" alt="">
-    <a class="hit" href="jarf/index.html" aria-label="حاسبة الجرف" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p4.jpg" alt="">
+    <a class="hit" href="jarf/index.html" aria-label="حاسبة الجرف" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p12.jpg" alt="">
-    <a class="hit" href="awraq/index.html" aria-label="أوراق المواطنين" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p12.jpg" alt="">
+    <a class="hit" href="awraq/index.html" aria-label="أوراق المواطنين" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p13.jpg" alt="">
-    <a class="hit" href="mohami/index.html" aria-label="مكتبة المحامي" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p13.jpg" alt="">
+    <a class="hit" href="mohami/index.html" aria-label="مكتبة المحامي" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p10.jpg" alt="">
-    <a class="hit" href="mesaha/index.html" aria-label="حسابات دائرة المساحة" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p10.jpg" alt="">
+    <a class="hit" href="mesaha/index.html" aria-label="حسابات دائرة المساحة" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p7.jpg" alt="">
-    <a class="hit" href="meel/index.html" aria-label="حاسبة الميل" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p7.jpg" alt="">
+    <a class="hit" href="meel/index.html" aria-label="حاسبة الميل" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p8.jpg" alt="">
-    <a class="hit" href="khanzira/index.html" aria-label="الخنزيرة" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p8.jpg" alt="">
+    <a class="hit" href="khanzira/index.html" aria-label="الخنزيرة" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p3.jpg" alt="">
-    <a class="hit" href="ifraz/index.html" aria-label="الإفراز" style="left:3.19%;top:2.09%;width:94.05%;height:90.59%"></a>
+  <div class="ui card"><img src="img/c-p3.jpg" alt="">
+    <a class="hit" href="ifraz/index.html" aria-label="الإفراز" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p11.jpg" alt="">
-    <a class="hit" href="fanni/index.html" aria-label="تصميم الإفراز الفني" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p11.jpg" alt="">
+    <a class="hit" href="fanni/index.html" aria-label="تصميم الإفراز الفني" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p9.jpg" alt="">
-    <a class="hit" href="level/index.html" aria-label="دفتر الليفل" style="left:3.19%;top:0.70%;width:94.05%;height:90.88%"></a>
+  <div class="ui card"><img src="img/c-p9.jpg" alt="">
+    <a class="hit" href="level/index.html" aria-label="دفتر الليفل" style="inset:0;border-radius:inherit"></a>
   </div>
-  <div class="gap" style="background-image:url(img/ui-g3.png)"></div>
-  <div class="ui"><img src="img/ui-p2.jpg" alt="">
-    <a class="hit" href="index.html" aria-label="حاسب الكواشين" style="left:3.19%;top:3.16%;width:94.05%;height:89.12%"></a>
+  <div class="ui card"><img src="img/c-p2.jpg" alt="">
+    <a class="hit" href="index.html" aria-label="حاسب الكواشين" style="inset:0;border-radius:inherit"></a>
   </div>
 </main>
   <div class="fill"></div>

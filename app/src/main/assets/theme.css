@@ -96,3 +96,8 @@ html[data-tool]{overflow-x:hidden;max-width:100%}
 html[data-tool] body{overflow-x:clip;max-width:100%}
 .am-bar{width:100%;max-width:100vw;box-sizing:border-box;inset-inline:0}
 .am-title{flex:1 1 auto;min-width:0}
+
+/* ---------- لمسات موحّدة لكل الأدوات: ضغط ناعم للأزرار، وتركيز ذهبي للحقول ---------- */
+html[data-tool] button:not(:disabled):active,html[data-tool] a.btn:active,html[data-tool] .btn:active{transform:scale(.97)}
+html[data-tool] button,html[data-tool] .btn{transition:transform .12s,box-shadow .15s,background-color .15s}
+html[data-tool] input:focus-visible,html[data-tool] select:focus-visible,html[data-tool] textarea:focus-visible{outline:2px solid var(--am-gold-500);outline-offset:1px;box-shadow:0 0 0 4px rgba(230,195,95,.22)}

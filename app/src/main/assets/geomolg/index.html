@@ -68,6 +68,7 @@ select:disabled{opacity:.55}
 .dimLbl span{position:absolute;left:0;top:0;white-space:nowrap;font:700 12px "IBM Plex Mono",monospace;color:#fff;background:rgba(160,10,10,.88);border:1px solid #fff;border-radius:6px;padding:0 4px;line-height:16px;transform-origin:center}
 .noDims .dimLbl{display:none}
 .pdfBtn{margin:4px 0 8px;background:linear-gradient(180deg,#9a5a1c,#7a4512)}
+.dxfRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-2px 0 8px}.dxfBtn{margin:0!important;font-size:14px!important;padding:10px 6px!important;background:linear-gradient(180deg,#1b6fa8,#0f4c78)!important}
 .pinIcon{filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
 .pSum{border:1.5px solid var(--am-gold-500,#c9a24a);border-radius:14px;padding:8px 10px;margin:8px 0;background:#fffaf0}
 .pBtns{display:grid;gap:8px;margin-top:8px}
@@ -541,12 +542,12 @@ function fmtXY(x, y) {
 }
 function showInfo(title, groups, xy) {
   $("#infoTitle").textContent = title;
-  $("#infoBody").innerHTML = '<button class="go pdfBtn" type="button" id="pdfBtn" hidden>📄 تصدير مخطط القطعة PDF</button><div id="pBox"></div>' + (xy ? `<div class="xyline">${fmtXY(xy[0], xy[1])}</div>` : "") + groups.map(g =>
+  $("#infoBody").innerHTML = '<button class="go pdfBtn" type="button" id="pdfBtn" hidden>📄 تصدير مخطط القطعة PDF</button><div class="dxfRow" id="dxfRow" hidden><button class="go dxfBtn" type="button" data-dxf="pg">📐 DXF فلسطيني (زي جيومولج)</button><button class="go dxfBtn" type="button" data-dxf="itm">📐 DXF إسرائيلي ITM</button></div><div id="pBox"></div>' + (xy ? `<div class="xyline">${fmtXY(xy[0], xy[1])}</div>` : "") + groups.map(g =>
     `<div class="res"><h4>${esc(g.title)}</h4><table>${Object.entries(g.attrs).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("") || '<tr><td colspan="2">—</td></tr>'}</table></div>`).join("") + '<div id="idMore"></div>';
   showSheet("#shInfo"); pdfBtnState();
 }
-function pdfBtnState() { const b = $("#pdfBtn"); if (b) b.hidden = !curParcel; parcelBox(); }
-document.addEventListener("click", e => { if (e.target && e.target.id === "pdfBtn") pdfOptions(); });
+function pdfBtnState() { const b = $("#pdfBtn"); if (b) b.hidden = !curParcel; const d = $("#dxfRow"); if (d) d.hidden = !curParcel; parcelBox(); }
+document.addEventListener("click", e => { if (e.target && e.target.id === "pdfBtn") pdfOptions(); const d = e.target && e.target.closest && e.target.closest("[data-dxf]"); if (d) exportDXF(d.dataset.dxf); });
 function pdfOptions() {
   const o = st.pdf || { grid: false, sys: "pg", page: false };
   $("#oGrid").checked = !!o.grid; $("#oPage").checked = !!o.page; $("#oLen").checked = o.lens !== false;
@@ -651,5 +652,6 @@ geoToken().then(useToken);
 setInterval(() => geoToken(true).then(useToken), 12 * 60e3);   // GeoMOLG keys expire after a short while
 </script>
 <script src="pdf.js"></script>
+<script src="dxf.js"></script>
 </body>
 </html>

@@ -35,16 +35,25 @@
     const T = window.THREE, c = document.createElement("canvas"); c.width = c.height = S || 512; draw(c.getContext("2d"), c.width, rnd(key.length * 7919 + 13));
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return TX[key] = t;
   }
-  const grassTex = () => canvasTex("grass", (g, S, R) => {
-    g.fillStyle = "#4b7430"; g.fillRect(0, 0, S, S);
-    for (let i = 0; i < 260; i++) { const x = R() * S, y = R() * S, r = 10 + R() * 50; const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      const c = R() < .5 ? "rgba(120,160,60," : "rgba(52,92,32,"; gr.addColorStop(0, c + (0.25 + R() * .3) + ")"); gr.addColorStop(1, c + "0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
-    for (let i = 0; i < 40; i++) { const x = R() * S, y = R() * S, r = 4 + R() * 16; g.fillStyle = `rgba(${120 + R() * 30},${95 + R() * 20},${60 + R() * 15},${0.35 + R() * .3})`; g.beginPath(); g.ellipse(x, y, r, r * (.5 + R() * .5), R() * 3, 0, 7); g.fill(); }
-    for (let i = 0; i < 14000; i++) { const x = R() * S, y = R() * S, l = 2 + R() * 5, a = -Math.PI / 2 + (R() - .5) * 1.2, k = R();
-      g.strokeStyle = k < .33 ? `rgba(${70 + R() * 40},${120 + R() * 50},${30 + R() * 30},.9)` : k < .66 ? `rgba(${40 + R() * 30},${85 + R() * 35},${25 + R() * 20},.9)` : `rgba(${140 + R() * 40},${165 + R() * 40},${70 + R() * 30},.85)`;
-      g.lineWidth = .8 + R() * .8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-    for (let i = 0; i < 70; i++) { const x = R() * S, y = R() * S, r = 1 + R() * 3; const v = 150 + R() * 80; g.fillStyle = `rgb(${v},${v - 6},${v - 14})`; g.beginPath(); g.ellipse(x, y, r * 1.3, r, R() * 3, 0, 7); g.fill(); g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(x + 1, y + 1, r * 1.3, r * .6, 0, 0, 7); g.fill(); }
-  });
+  /* عشب طبيعي: درجات زيتونية وصفراء، بقع تراب، وحصى صغيرة مظللة */
+  const grassTex = () => canvasTex("grass2", (g, S, R) => {
+    g.fillStyle = "#56702f"; g.fillRect(0, 0, S, S);
+    const blob = (x, y, r, c, a) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r); } };
+    const tones = ["104,132,52", "70,98,38", "132,146,70", "88,110,44", "150,150,84", "58,82,34"];
+    for (let i = 0; i < 420; i++) blob(R() * S, R() * S, 20 + R() * 110, tones[Math.floor(R() * tones.length)], 0.18 + R() * 0.24);
+    // بقع تراب مكشوف
+    for (let i = 0; i < 34; i++) { const x = R() * S, y = R() * S, n = 6 + Math.floor(R() * 10);
+      for (let k = 0; k < n; k++) blob(x + (R() - .5) * 90, y + (R() - .5) * 60, 10 + R() * 34, R() < .5 ? "128,104,72" : "110,88,60", 0.35 + R() * 0.3); }
+    // أوراق العشب
+    for (let i = 0; i < 120000; i++) { const x = R() * S, y = R() * S, l = 3 + R() * 9, a = -Math.PI / 2 + (R() - .5) * 1.6, k = R();
+      g.strokeStyle = k < .3 ? `rgba(${78 + R() * 40},${112 + R() * 40},${36 + R() * 24},.85)` : k < .6 ? `rgba(${46 + R() * 26},${74 + R() * 30},${28 + R() * 16},.85)` : k < .85 ? `rgba(${120 + R() * 40},${138 + R() * 36},${62 + R() * 26},.8)` : `rgba(${150 + R() * 40},${140 + R() * 30},${80 + R() * 30},.7)`;
+      g.lineWidth = .7 + R() * 1.1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + (R() - .5) * 2, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    // حصى صغيرة متناثرة (مع ظل وإضاءة)
+    for (let i = 0; i < 260; i++) { const x = R() * S, y = R() * S, r = 1.5 + Math.pow(R(), 2) * 7, v = 105 + R() * 65, rot = R() * 3;
+      g.fillStyle = "rgba(20,15,8,.35)"; g.beginPath(); g.ellipse(x + r * .35, y + r * .45, r * 1.25, r * .8, rot, 0, 7); g.fill();
+      g.fillStyle = `rgb(${v},${v - 6},${v - 16})`; g.beginPath(); g.ellipse(x, y, r * 1.2, r * .78, rot, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.ellipse(x - r * .3, y - r * .25, r * .5, r * .3, rot, 0, 7); g.fill(); }
+  }, 1024);
   const dirtTex = () => canvasTex("dirt", (g, S, R) => {
     g.fillStyle = "#8a6a46"; g.fillRect(0, 0, S, S);
     for (let i = 0; i < 9000; i++) { const x = R() * S, y = R() * S, v = R(); g.fillStyle = `rgba(${90 + v * 90},${65 + v * 70},${40 + v * 50},${.35 + R() * .4})`; g.fillRect(x, y, 1 + R() * 3, 1 + R() * 3); }
@@ -93,7 +102,7 @@
     const mat = (o) => new T.MeshLambertMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide }, o || {}));
 
     // سطح (قبل أو بعد)
-    const TS = 5;   // متر لكل تكرار للخامة
+    const TS = 6;   // متر لكل تكرار للخامة
     function surface(Z, colorOf, matOpt, pick, tex) {
       const pos = [], col = [], uv = [];
       const v = (a, b) => { const z = Z[b * NX + a]; pos.push(...P(a, b, z)); col.push(...colorOf(a, b, z)); uv.push((a * K + .5) * cs / TS, (b * K + .5) * cs / TS); };
@@ -158,12 +167,29 @@
       const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
       return new T.Mesh(g, new T.MeshLambertMaterial({ color: st.real ? 0x3a2f26 : 0x4a4038, side: T.DoubleSide }));
     }
+    /* حجارة مجسّمة صغيرة متناثرة على السطح */
+    function stones(Z) {
+      const cells = []; for (let b = 0; b < NY - 1; b++) for (let a = 0; a < NX - 1; a++) if (quadIn(a, b)) cells.push([a, b]);
+      const R = rnd(NX * 31 + NY * 17), cl = Array.from({ length: 24 }, () => cells[Math.floor(R() * cells.length)]), area = cells.length * (K * cs) ** 2, size = Math.max(0.07, span / 320);
+      const n = Math.min(1400, Math.round(area / (size * size * 260)));
+      const geo = new T.IcosahedronGeometry(1, 0), mt = new T.MeshStandardMaterial({ roughness: 0.92, metalness: 0, flatShading: true });
+      const im = new T.InstancedMesh(geo, mt, n), o = new T.Object3D(), col = new T.Color();
+      for (let i = 0; i < n; i++) {
+        let [a, b] = R() < 0.55 ? cl[Math.floor(R() * cl.length)] : cells[Math.floor(R() * cells.length)]; if (R() < 0.55) { const a2 = a + Math.round((R() - .5) * 8), b2 = b + Math.round((R() - .5) * 8); if (quadIn(a2, b2)) { a = a2; b = b2; } } const fx = R(), fy = R();
+        const z = (Z[b * NX + a] * (1 - fx) + Z[b * NX + a + 1] * fx) * (1 - fy) + (Z[(b + 1) * NX + a] * (1 - fx) + Z[(b + 1) * NX + a + 1] * fx) * fy;
+        const sz = size * (0.4 + Math.pow(R(), 3) * 2.2);
+        o.position.set((a * K + 0.5 + fx * K) * cs - cx, z * E + sz * 0.15, -((b * K + 0.5 + fy * K) * cs - cy));
+        o.rotation.set(R() * 3, R() * 6.3, R() * 3); o.scale.set(sz * (0.8 + R() * .6), sz * (0.35 + R() * .3), sz * (0.7 + R() * .5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+        const v = 0.36 + R() * 0.28; col.setRGB(v * 1.02, v * 0.95, v * 0.84); im.setColorAt(i, col);
+      }
+      return im;
+    }
     const m = st.mode;
     if (st.real && m !== "both") {
       // تلوين خفيف حسب الميل: المنحدرات الشديدة أبهت وأميل للتراب
       const slope = (Z, a, b) => { const z = Z[b * NX + a], zx = ok(a + 1, b) ? Z[b * NX + a + 1] : ok(a - 1, b) ? Z[b * NX + a - 1] : z, zy = ok(a, b + 1) ? Z[(b + 1) * NX + a] : ok(a, b - 1) ? Z[(b - 1) * NX + a] : z; return Math.hypot(zx - z, zy - z) / (K * cs); };
-      const tint = Z => (a, b) => { const s2 = Math.min(1, slope(Z, a, b) / 1.2), n = 0.86 + 0.08 * Math.sin(a * 0.9 + b * 1.3) + 0.06 * Math.sin(a * 0.31 - b * 0.47); return [n * (1 - s2 * .1) + s2 * .15, n * (1 - s2 * .22), n * (1 - s2 * .3)]; };
-      if (m === "before") G.add(surface(B, tint(B), null, null, grassTex()));
+      const tint = Z => (a, b) => { const s2 = Math.min(1, slope(Z, a, b) / 1.2), n = 0.88 + 0.08 * Math.sin(a * 0.19 + b * 0.27) * Math.cos(a * 0.11 - b * 0.07) + 0.06 * Math.sin(a * 0.053 - b * 0.081); return [n * (1 - s2 * .1) + s2 * .15, n * (1 - s2 * .22), n * (1 - s2 * .3)]; };
+      if (m === "before") { G.add(surface(B, tint(B), null, null, grassTex())); G.add(stones(B)); }
       else { const ch = (a, b) => { let d = 0; for (const [x, y] of [[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]]) d = Math.max(d, Math.abs(A[y * NX + x] - B[y * NX + x])); return d > 0.03; };
         G.add(surface(A, tint(A), null, (a, b) => !ch(a, b), grassTex())); G.add(surface(A, tint(A), null, ch, dirtTex())); }
       G.add(wallsFor(m === "after"));

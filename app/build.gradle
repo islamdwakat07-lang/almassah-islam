@@ -11,8 +11,8 @@ android {
         applicationId "ps.islam.almassah"
         minSdk 24
         targetSdk 34
-        versionCode 148
-        versionName "15.6"
+        versionCode 149
+        versionName "15.7"
     }
 
     signingConfigs {

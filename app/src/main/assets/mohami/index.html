@@ -51,6 +51,12 @@ fieldset{border:0;background:#fffdf6;border-radius:16px;padding:10px 12px 12px;m
 .prevh b{font:700 16px "IBM Plex Sans Arabic";color:#5e1420}
 .prevh small{color:var(--am-muted)}
 #prev{display:flex;flex-direction:column;gap:10px}
+#prev .pg{position:relative}
+.stampbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#fffaf0;border:1.5px solid #e2cf98;font-weight:700;color:#7a1f2b}
+.stampbox label{display:flex;align-items:center;gap:8px;cursor:pointer}.stampbox input[type=checkbox]{width:22px;height:22px;accent-color:#8b1e2e}
+.stampbox .sz{display:flex;align-items:center;gap:6px;flex:1;min-width:160px;font-size:13px;color:#5d4a3a}.stampbox input[type=range]{flex:1;accent-color:#8b1e2e}
+.stampbox small{flex-basis:100%;font-weight:500;color:#6b5a4a;font-size:12.5px}
+.stamp-ov{position:absolute;touch-action:none;cursor:grab;outline:1.5px dashed rgba(139,30,46,.55);outline-offset:2px;border-radius:4px;user-select:none;-webkit-user-drag:none}
 #prev canvas{width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
 .acts{position:sticky;bottom:0;display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(248,242,226,0),var(--am-ivory) 30%)}
 .acts button{border:0;border-radius:14px;padding:12px 8px;font:700 16px "IBM Plex Sans Arabic";cursor:pointer}
@@ -74,6 +80,7 @@ fieldset{border:0;background:#fffdf6;border-radius:16px;padding:10px 12px 12px;m
     <h2 class="ftitle" id="fTitle"></h2>
     <form id="form" onsubmit="return false"></form>
     <div class="prevh"><b>المعاينة</b><small id="pgInfo"></small></div>
+    <div class="stampbox"><label><input type="checkbox" id="stOn"> 🔏 إضافة الختم على الملف</label><div class="sz" id="stSzBox">الحجم <input type="range" id="stSz" min="100" max="300" step="5"></div><small id="stHint">اسحب الختم بإصبعك على المعاينة لمكانه، وبيطلع بنفس المكان بالـ PDF.</small></div>
     <div id="prev"></div>
     <div class="acts"><button class="go" id="bPdf">📄 حفظ وإرسال PDF</button><button class="ghost" id="bClear">تفريغ الخانات</button></div>
   </section>
@@ -216,6 +223,7 @@ const RENDER = {
       : " وبذات الوقت مراجعة دائرة التنظيم وتقديم المعاملة أمام هذه الدوائر في أي منطقة من المناطق المذكورة أعلاه وأوكله بالتوقيع على جميع الطلبات والتعهدات والإقرارات وكافة الأوراق الخاصة بتقديم المعاملة لدى دائرة تسجيل الأراضي ودائرة التنظيم وذلك حتى حصولي على كافة الموافقات اللازمة واستلام الردود وناتج المعاملات من وصول و/أو اخراجات قيد باسمي في قطعة الأرض الموصوفة أعلاه وعمل كل ما يلزم لذلك والتوقيع على كافة الأوراق اللازمة لهذا الخصوص كما وكلته باستلام ناتج المعاملات.");
     D.para(T); D.y += 26;
     D.lr("تحريراً في هذا اليوم " + v(d.date, "......../......../............"), "أصادق على صحة التوقيع والتوكيل", 12);
+    D.stampY = D.y + 6; D.stampSide = "left";
     D.lr(two ? "الموكلان" : "الموكل", "المحامي " + LAW.short, 12, 700);
     return D;
   },
@@ -244,7 +252,7 @@ const RENDER = {
     P([t("عاشرا: كل ما لم يرد عليه نص خاص في هذا العقد يخضع لاحكام القانون المعمول به.")]);
     P([t("حادي عشر: يعتبر هذا العقد ملزما لطرفيه وورثتهما وخلفهما القانوني من بعدهما.")]);
     (d.clauses || []).forEach((c, i) => P([t(ordinal(i + 12) + ": "), u(v(c))]));
-    D.y += 22; D.signs(["الفريق الأول", "الفريق الثاني", "شاهد", "شاهد"]);
+    D.y += 22; D.stampY = D.y + 10; D.stampSide = "center"; D.signs(["الفريق الأول", "الفريق الثاني", "شاهد", "شاهد"]);
     pageNumbers(D); return D;
   },
   tanzim(d, S) {
@@ -255,7 +263,7 @@ const RENDER = {
     const u = x => ({ t: x, u: 1 }), t = x => ({ t: x });
     D.para([t("أنا الموقع أدناه "), u(v(d.n)), t(" حامل هوية رقم "), u(v(d.i)), t("، اقر بذلك أن قطعة رقم "), u(v(d.qit)), t(" بحوض رقم "), u(v(d.hawd)), t(" من أراضي قرية "), u(v(d.town)), t("، والتي قمت بتقديم طلب معلومات رقم "), u(v(d.req)),
       t(" على القطعة المذكورة أعلاه إلى دائرة التنظيم، هي قطعة لا يوجد عليها مصادرة حسب أمر قائد عسكري صدر بموجب صلاحياته بناء على نظام رقم 119 من أنظمة الدفاع (حالة الطوارئ) 1945، كما اقر أنه لم تتم مصادرة أي بناء قائم أو كان قائماً على الأرض المذكورة أعلاه.")]);
-    D.y += 40; D.lr("مقدم الطلب: " + (d.n ? d.n : DOTS), "التاريخ: " + v(d.date, "......../......../............"), 12);
+    D.y += 40; D.stampY = D.y + 4; D.stampSide = "right"; D.lr("مقدم الطلب: " + (d.n ? d.n : DOTS), "التاريخ: " + v(d.date, "......../......../............"), 12);
     D.y += 10; D.lr("التوقيع: " + DOTS, "", 12);
     return D;
   },
@@ -269,7 +277,7 @@ const RENDER = {
     D.y += 8;
     D.para([t("وبذلك تكون ذمة الدافع بريئة من هذا المبلغ، وهذا إقرار مني بالاستلام وقعت عليه بإرادتي الحرة ودون أي ضغط أو إكراه.")]);
     D.y += 26; D.lr("تحريراً في " + v(d.date, "......../......../............"), "", 12);
-    D.y += 18; D.signs(["المُقِر بالاستلام", "الدافع", "شاهد", "شاهد"]);
+    D.y += 18; D.stampY = D.y + 10; D.stampSide = "center"; D.signs(["المُقِر بالاستلام", "الدافع", "شاهد", "شاهد"]);
     return D;
   }
 };
@@ -342,7 +350,8 @@ async function fontsReady() { try { await Promise.all(["400 13px \"IBM Plex Sans
 async function preview() {
   if (!CUR) return; await fontsReady();
   const D = RENDER[CUR.id](DATA, Math.min(2, (window.devicePixelRatio || 1) * ($("prev").clientWidth || 360) / PW));
-  $("prev").innerHTML = ""; D.pages.forEach(c => $("prev").appendChild(c));
+  $("prev").innerHTML = ""; D.pages.forEach((c, i) => { const w = document.createElement("div"); w.className = "pg"; w.dataset.p = i; w.appendChild(c); $("prev").appendChild(w); });
+  CUR_D = D; stampUi();
   $("pgInfo").textContent = D.pages.length > 1 ? D.pages.length + " صفحات A4" : "صفحة A4";
 }
 /* ===== الإدخال الصوتي ===== */
@@ -356,6 +365,36 @@ function listen(cb) {
 }
 function voice(b, fn) { b.classList.add("on"); listen((txt, err) => { b.classList.remove("on"); if (txt) fn(txt.trim()); else if (err === "unavailable") toast("الإدخال الصوتي غير متوفر على هذا الجهاز"); }); }
 function toDigits(s) { s = String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)); return /\d/.test(s) ? s.replace(/[^\d/]/g, "") : s; }
+/* ===== الختم: يُسحب على المعاينة ويُرسم بنفس المكان في PDF ===== */
+let CUR_D = null, STAMP = null;
+const SKEY = id => "mohami-stamp-" + id;
+function stampImg() { return STAMP && STAMP.complete ? Promise.resolve(STAMP) : new Promise(ok => { STAMP = new Image(); STAMP.onload = () => ok(STAMP); STAMP.onerror = () => ok(null); STAMP.src = "stamp.png"; }); }
+function stampSt() { let o = null; try { o = JSON.parse(localStorage.getItem(SKEY(CUR.id)) || "null"); } catch (e) {} return o || { on: false, w: 170 }; }
+function stampSave(o) { try { localStorage.setItem(SKEY(CUR.id), JSON.stringify(o)); } catch (e) {} }
+/* المكان الافتراضي: عند خانة التوقيع/مقدم الطلب لكل وثيقة */
+function stampPos(D) {
+  const o = stampSt(); if (!o.on) return null; const w = o.w || 170, h = w * 181 / 283;
+  if (o.x != null) return { p: o.p || 0, x: o.x, y: o.y, w, h };
+  const sy = D.stampY != null ? D.stampY : PH - 260, side = D.stampSide || "right";
+  return { p: D.pages.length - 1, x: side === "right" ? PW - D.M - w + 10 : side === "left" ? D.M - 10 : (PW - w) / 2, y: sy - h * 0.35, w, h };
+}
+async function stampUi() {
+  const o = stampSt(); $("stOn").checked = !!o.on; $("stSz").value = o.w || 170; $("stSzBox").style.display = $("stHint").style.display = o.on ? "" : "none";
+  document.querySelectorAll(".stamp-ov").forEach(e => e.remove());
+  if (!o.on || !CUR_D) return; await stampImg(); const sp = stampPos(CUR_D); if (!sp) return;
+  const pg = document.querySelector(`#prev .pg[data-p="${Math.min(sp.p, CUR_D.pages.length - 1)}"]`); if (!pg) return;
+  const im = document.createElement("img"); im.src = "stamp.png"; im.className = "stamp-ov"; im.draggable = false; pg.appendChild(im);
+  const place = () => { const k = pg.clientWidth / PW; im.style.left = sp.x * k + "px"; im.style.top = sp.y * k + "px"; im.style.width = sp.w * k + "px"; };
+  place();
+  let st0 = null;
+  im.addEventListener("pointerdown", e => { im.setPointerCapture(e.pointerId); st0 = { x: e.clientX, y: e.clientY, sx: sp.x, sy: sp.y }; e.preventDefault(); });
+  im.addEventListener("pointermove", e => { if (!st0) return; const k = pg.clientWidth / PW; sp.x = Math.max(-sp.w / 2, Math.min(PW - sp.w / 2, st0.sx + (e.clientX - st0.x) / k)); sp.y = Math.max(0, Math.min(PH - sp.h / 2, st0.sy + (e.clientY - st0.y) / k)); place(); });
+  const end = () => { if (!st0) return; st0 = null; const o2 = stampSt(); Object.assign(o2, { x: sp.x, y: sp.y, p: sp.p }); stampSave(o2); };
+  im.addEventListener("pointerup", end); im.addEventListener("pointercancel", end);
+}
+$("stOn").onchange = () => { const o = stampSt(); o.on = $("stOn").checked; stampSave(o); stampUi(); };
+$("stSz").oninput = () => { const o = stampSt(); const ow = o.w || 170, nw = +$("stSz").value; if (o.x != null) { o.x += (ow - nw) / 2; o.y += (ow - nw) * 181 / 283 / 2; } o.w = nw; stampSave(o); stampUi(); };
+
 /* ===== PDF ===== */
 async function makePdf() {
   if (!CUR) return; const b = $("bPdf"); b.disabled = true; const old = b.textContent; b.textContent = "…جاري التجهيز";
@@ -364,6 +403,7 @@ async function makePdf() {
     if (!window.jspdf) throw new Error("تعذّر تحميل مكتبة PDF");
     await fontsReady();
     const D = RENDER[CUR.id](DATA, 3.2), pdf = new jspdf.jsPDF({ unit: "pt", format: "a4", compress: true });
+    const sp = stampPos(D); if (sp) { await stampImg(); const c = D.pages[Math.min(sp.p, D.pages.length - 1)], g = c.getContext("2d"); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const k = c.width / PW; g.drawImage(STAMP, sp.x * k, sp.y * k, sp.w * k, sp.h * k); g.restore(); }
     D.pages.forEach((c, i) => { if (i) pdf.addPage("a4", "p"); pdf.addImage(c.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, PW, PH, undefined, "FAST"); });
     const who = (DATA.n1 || DATA.n || DATA.p1n || DATA.rn || "").trim().split(/\s+/).slice(0, 2).join(" ");
     const name = (CUR.file + (who ? " - " + who : "")).replace(/[\\/:*?"<>|]+/g, "-") + ".pdf";

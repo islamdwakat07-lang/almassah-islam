@@ -111,6 +111,10 @@ public class AwraqActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                if (u.getHost() != null && u.getHost().endsWith("gov.il")) {
+                    startActivity(new Intent(AwraqActivity.this, WebFormActivity.class).setData(u));
+                    return true;
+                }
                 openExternal(u.toString());
                 return true;
             }

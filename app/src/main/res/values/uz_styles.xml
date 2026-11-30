@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uz_app_name">فك الضغط إسلام</string>
+    <color name="uz_teal">#0E6B5C</color>
+    <color name="uz_tealDark">#0A4F44</color>
+    <color name="uz_ink">#1F3B36</color>
+    <color name="uz_muted">#5D716C</color>
+    <color name="uz_ground">#EEF2F0</color>
+    <style name="UzTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/uz_tealDark</item>
+        <item name="android:windowBackground">@color/uz_ground</item>
+        <item name="android:colorAccent">@color/uz_teal</item>
+        <item name="android:colorPrimary">@color/uz_teal</item>
+        <item name="android:colorPrimaryDark">@color/uz_tealDark</item>
+    </style>
+    <style name="UzCardTitle">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/uz_ink</item>
+    </style>
+    <style name="UzBtn">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+</resources>

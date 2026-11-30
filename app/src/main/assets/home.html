@@ -186,7 +186,7 @@ body.open .sheet-bg{opacity:1;pointer-events:auto}
   <div class="spacer"></div>
 </div>
 
-<nav class="nav" aria-label="التنقل"><div class="nbar"><img src="img/bar-bot.jpg" alt="دفتر العمل · سجلات حقوق · الحروف العبرية · تحويل صيغة · السجل المالي · الرئيسية"><a class="hit" href="notes/index.html" aria-label="دفتر العمل" style="left:2%;width:16.26%;top:6%;height:88%"></a><a class="hit" href="https://pla.pna.ps/ar/Works" aria-label="سجلات حقوق" style="left:18.26%;width:16.90%;top:6%;height:88%"></a><a class="hit" href="hebrew/index.html" aria-label="الحروف العبرية" style="left:35.16%;width:16.50%;top:6%;height:88%"></a><a class="hit" href="convert/index.html" aria-label="تحويل صيغة" style="left:51.66%;width:15.63%;top:6%;height:88%"></a><a class="hit" href="awraq/index.html#ledger" aria-label="السجل المالي" style="left:67.29%;width:16.31%;top:6%;height:88%"></a><button class="hit" type="button" data-nav="home" aria-label="الرئيسية" style="left:83.6%;width:14.90%;top:6%;height:88%"></button></div></nav>
+<nav class="nav" aria-label="التنقل"><div class="nbar"><img src="img/bar-bot.jpg?v=7" alt="فك الضغط · دفتر العمل · سجلات حقوق · الحروف العبرية · تحويل صيغة · السجل المالي · الرئيسية"><a class="hit" href="unzip/" aria-label="فك الضغط" style="left:3.91%;width:13.18%;top:6%;height:88%"></a><a class="hit" href="notes/index.html" aria-label="دفتر العمل" style="left:17.09%;width:13.18%;top:6%;height:88%"></a><a class="hit" href="https://pla.pna.ps/ar/Works" aria-label="سجلات حقوق" style="left:30.27%;width:13.19%;top:6%;height:88%"></a><a class="hit" href="hebrew/index.html" aria-label="الحروف العبرية" style="left:43.46%;width:13.18%;top:6%;height:88%"></a><a class="hit" href="convert/index.html" aria-label="تحويل صيغة" style="left:56.64%;width:13.18%;top:6%;height:88%"></a><a class="hit" href="awraq/index.html#ledger" aria-label="السجل المالي" style="left:69.82%;width:13.19%;top:6%;height:88%"></a><button class="hit" type="button" data-nav="home" aria-label="الرئيسية" style="left:83.01%;width:15.49%;top:6%;height:88%"></button></div></nav>
 
 <div class="sheet-bg" id="sheetBg"></div>
 
@@ -380,7 +380,7 @@ window.__back = () => (cur ? (closeSheet(), 1) : 0);
 document.querySelectorAll("a.hit, .proj a").forEach(a => a.addEventListener("click", e => {
   if (/^https?:/.test(a.getAttribute("href"))) { e.preventDefault(); location.href = a.getAttribute("href"); return; }   // موقع خارجي يفتح في المتصفح
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  if (/^awraq\//.test(a.getAttribute("href"))) { e.preventDefault(); location.href = a.getAttribute("href"); return; }   // شاشة مستقلة: بدون تعتيم
+  if (/^(awraq|unzip)\//.test(a.getAttribute("href"))) { e.preventDefault(); location.href = a.getAttribute("href"); return; }   // شاشة مستقلة: بدون تعتيم
   e.preventDefault(); document.body.classList.add("leaving");
   setTimeout(() => { location.href = a.getAttribute("href"); }, 160);
 }));

@@ -116,6 +116,7 @@ public class MainActivity extends Activity {
                 if ("appassets.androidplatform.net".equals(u.getHost())) {
                     // «أوراق المواطنين» تعمل في شاشة خاصة بها (كاميرا، ماسح، PDF، إرسال)
                     String path = u.getPath();
+                    if (path != null && path.startsWith("/assets/unzip")) { startActivity(new Intent(MainActivity.this, com.islam.unzip.UnzipActivity.class)); return true; }
                     if (path != null && path.startsWith("/assets/awraq/")) { Intent ai = new Intent(MainActivity.this, AwraqActivity.class); ai.putExtra("url", u.toString()); startActivity(ai); return true; }
                     return false;
                 }

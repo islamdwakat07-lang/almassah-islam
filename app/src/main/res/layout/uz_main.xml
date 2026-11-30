@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:layoutDirection="rtl">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layoutDirection="rtl">
+
+        <!-- الرأس -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/uz_teal"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:paddingTop="26dp"
+            android:paddingBottom="30dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:textAlignment="viewStart" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="ZIP · RAR · 7Z · TAR · GZ — مع كلمة السر والأسماء العربية"
+                android:textColor="#CFE7E1"
+                android:textSize="14sp"
+                android:textAlignment="viewStart" />
+            <Button
+                android:id="@+id/btnPin"
+                style="@style/UzBtn"
+                android:layout_height="46dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/uz_bg_chip"
+                android:text="إضافة أيقونة على الشاشة الرئيسية"
+                android:textColor="@color/uz_teal"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- 1. الملف -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/uz_bg_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    style="@style/UzCardTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="١. الملف المضغوط"
+                    android:textAlignment="viewStart" />
+                <TextView
+                    android:id="@+id/tvFile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="لم تختر ملفًا بعد"
+                    android:textColor="@color/uz_muted"
+                    android:textSize="15sp"
+                    android:textAlignment="viewStart" />
+                <Button
+                    android:id="@+id/btnFile"
+                    style="@style/UzBtn"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/uz_bg_outline"
+                    android:text="اختيار ملف مضغوط"
+                    android:textColor="@color/uz_teal" />
+            </LinearLayout>
+
+            <!-- 2. مكان فك الضغط -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/uz_bg_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    style="@style/UzCardTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="٢. مكان فك الضغط"
+                    android:textAlignment="viewStart" />
+                <TextView
+                    android:id="@+id/tvDest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/uz_bg_path"
+                    android:padding="12dp"
+                    android:textColor="@color/uz_ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textAlignment="viewStart" />
+                <Button
+                    android:id="@+id/btnDest"
+                    style="@style/UzBtn"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/uz_bg_outline"
+                    android:text="اختيار مكان فك الضغط"
+                    android:textColor="@color/uz_teal" />
+                <TextView
+                    android:id="@+id/tvRecentLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="أماكن استعملتها سابقًا (اضغط للاختيار):"
+                    android:textColor="@color/uz_muted"
+                    android:textSize="14sp"
+                    android:textAlignment="viewStart" />
+                <LinearLayout
+                    android:id="@+id/recentBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+                <CheckBox
+                    android:id="@+id/cbSub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:minHeight="44dp"
+                    android:text="إنشاء مجلد جديد باسم الملف المضغوط"
+                    android:textColor="@color/uz_ink"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- 3. كلمة السر -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/uz_bg_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    style="@style/UzCardTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="٣. كلمة السر (فقط إذا كان الملف محميًا)"
+                    android:textAlignment="viewStart" />
+                <EditText
+                    android:id="@+id/etPass"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/uz_bg_input"
+                    android:hint="اتركها فارغة إن لم يكن الملف محميًا"
+                    android:inputType="textPassword"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textSize="16sp"
+                    android:textAlignment="viewStart" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnExtract"
+                style="@style/UzBtn"
+                android:layout_height="60dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/uz_bg_primary"
+                android:text="فك الضغط"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp" />
+
+            <ProgressBar
+                android:id="@+id/bar"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="@color/uz_teal" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="3dp"
+                android:text="اختر الملف ومكان فك الضغط ثم اضغط «فك الضغط»."
+                android:textColor="@color/uz_ink"
+                android:textSize="15sp"
+                android:textAlignment="viewStart" />
+
+            <Button
+                android:id="@+id/btnOpen"
+                style="@style/UzBtn"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="24dp"
+                android:background="@drawable/uz_bg_outline"
+                android:text="فتح المجلد"
+                android:textColor="@color/uz_teal"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

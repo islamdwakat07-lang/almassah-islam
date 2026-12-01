@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-tool="scanner">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سكانر سريع</title>
+<link rel="stylesheet" href="../ifraz/fonts.css">
+<link rel="stylesheet" href="../theme.css">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#1d2a22}
+main{max-width:600px;margin:0 auto;padding:12px 14px 60px}
+.am-home{padding:4px 10px!important;font-size:12.5px!important;gap:4px!important}.am-home svg{width:14px!important;height:14px!important}
+.card{background:#fffcf3;border:1.5px solid #e2cf98;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 8px 18px -14px rgba(8,42,27,.5),inset 0 1px 0 #fff}
+h2{margin:0 0 6px;font:700 19px "Reem Kufi","IBM Plex Sans Arabic";color:#0c3b26;display:flex;align-items:center;gap:8px}
+.muted{color:#5d6458;font-size:13px;margin:0 0 8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:1.5px solid #e6c35f;border-radius:18px;padding:18px 8px 14px;cursor:pointer;color:#fff6d6;font:700 16.5px "IBM Plex Sans Arabic";background:linear-gradient(180deg,#1b7049,#0c3b26);box-shadow:0 10px 18px -12px rgba(8,42,27,.8),inset 0 1px 0 rgba(255,255,255,.15)}
+.mode .i{font-size:40px;line-height:1.1}.mode small{font-weight:400;color:#e8e1c8;font-size:12.5px;line-height:1.45}
+.mode:active{transform:scale(.98)}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.feat span{background:#f3ead2;border-radius:99px;padding:2px 10px;font-size:12.5px;color:#4a3b12}
+label.l{display:block;font-size:13px;color:#5d6458;margin:10px 0 3px;font-weight:700}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1;min-width:64px;border:1.5px solid #e2cf98;background:#fff;color:#0c3b26;border-radius:10px;padding:7px 4px;font:700 13px "IBM Plex Sans Arabic";cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00;border-color:#c99a2e}
+.namebox{display:flex;gap:8px}
+.namebox input{flex:1;min-width:0;border:1.5px solid #e2cf98;border-radius:12px;padding:10px 11px;font:15px "IBM Plex Sans Arabic";background:#fff}
+.mic{flex:none;width:48px;border:0;border-radius:12px;background:linear-gradient(180deg,#fff1b8,#e6c35f);font-size:22px;cursor:pointer;box-shadow:0 0 0 1px #c99a2e}
+.mic.rec{background:#e23b2b;color:#fff;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.6}}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;margin-top:12px;font:700 16.5px "IBM Plex Sans Arabic";background:linear-gradient(180deg,#1b7049,#0c3b26);color:#fff6d6;box-shadow:0 0 0 1px #e6c35f,0 6px 12px -6px rgba(8,42,27,.6);cursor:pointer}
+.btn.gold{background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00;box-shadow:0 0 0 1px #c99a2e}
+.btn:disabled{opacity:.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{margin-top:8px;font-size:14.5px;padding:10px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:6px}
+.th{position:relative;border:2px solid #e2cf98;border-radius:12px;background:#fff;padding:4px;text-align:center;font-size:12px;user-select:none}
+.th canvas{width:100%;height:120px;object-fit:contain;display:block;background:#f5f1e6;border-radius:8px;cursor:pointer}
+.th .n{position:absolute;top:7px;right:7px;background:#0c3b26;color:#fff;border-radius:99px;min-width:22px;padding:0 6px;font-weight:700}
+.th .ctl{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.th .ctl button{border:0;background:#f3ead2;border-radius:7px;padding:2px 7px;font-size:13px;cursor:pointer}
+.bar{height:6px;border-radius:99px;background:#f3ead2;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a2e,#17613f);transition:width .2s}
+.st{font-size:13.5px;font-weight:700;margin-top:6px;color:#8a6514;min-height:1em}.st.ok{color:#1e6b4a}.st.bad{color:#b91c1c}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.lnk{border:0;background:none;color:#17613f;font:700 13.5px "IBM Plex Sans Arabic";cursor:pointer;text-decoration:underline}
+#viewer{position:fixed;inset:0;z-index:1000;padding-top:calc(12px + env(safe-area-inset-top))!important;background:#06251a;display:flex;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#viewer .big{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#viewer canvas{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);background:#fff}
+#viewer .vt{color:#fff6d6;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#viewer .vt button{border:0;background:#e6c35f;border-radius:10px;padding:4px 14px;font:700 14px "IBM Plex Sans Arabic"}
+#viewer .seg{margin-top:10px}
+#viewer .vc{display:flex;gap:6px;margin-top:8px}#viewer .vc button{flex:1;border:0;border-radius:10px;padding:8px;background:#f3ead2;font:700 13.5px "IBM Plex Sans Arabic"}
+#viewer .vc .del{background:#f7d6d1;color:#8a1c12}
+#busy{position:fixed;inset:0;z-index:1001;background:rgba(5,25,15,.55);display:grid;place-items:center;color:#fff6d6;font-weight:700}
+#busy div{background:#0c3b26;border:1.5px solid #e6c35f;border-radius:16px;padding:16px 22px}
+</style>
+</head>
+<body>
+<div class="am-bar"><span class="am-title"><span style="width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,#fff1b8,#e6c35f);display:grid;place-items:center;font-size:22px">📷</span><b>سكانر سريع</b></span><a class="am-home" href="../home.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11h2.7v9.5h5.3v-6h3v6h5.3V11h2.7z"/></svg>الرئيسية</a></div>
+<div class="am-spacer" aria-hidden="true"></div>
+<main>
+  <section class="card" id="start">
+    <h2>📷 شو بدك تصوّر؟</h2>
+    <div class="modes">
+      <button class="mode" data-lim="1"><span class="i">📄</span>صورة واحدة<small>صوّر ورقة وابعتها PDF فوراً</small></button>
+      <button class="mode" data-lim="100"><span class="i">📚</span>دفعة صور<small>صوّر ورا بعض لحد ما تخلص</small></button>
+    </div>
+    <div class="feat"><span>✂️ قص تلقائي للحواف</span><span>✨ تحسين</span><span>🌗 إزالة الظل</span><span>⬛ أبيض وأسود</span><span>⟳ تدوير</span><span>🖼 من المعرض</span></div>
+    <input type="file" id="fileIn" accept="image/*" multiple hidden>
+  </section>
+
+  <div id="work" hidden>
+    <section class="card">
+      <div class="row"><h2 style="margin:0">📑 الصفحات <span id="cnt" class="muted" style="margin:0"></span></h2><button class="lnk" id="more">➕ زيد صفحات</button></div>
+      <p class="muted" style="margin:2px 0 4px">اضغط على الصفحة لتكبّرها وتعدّل عليها لحالها.</p>
+      <div class="thumbs" id="thumbs"></div>
+      <label class="l">تحسين كل الصفحات</label>
+      <div class="seg" id="allF"></div>
+    </section>
+
+    <section class="card">
+      <label class="l" style="margin-top:0">اسم الملف</label>
+      <div class="namebox"><input type="text" id="name" placeholder="اكتب الاسم أو احكيه بالمايك"><button class="mic" id="mic" title="تسمية صوتية">🎤</button></div>
+      <label class="l">نوع الملف</label>
+      <div class="seg" id="fmt"><button data-v="pdf">PDF</button><button data-v="jpg">صور JPG</button></div>
+      <div id="pdfOpts">
+        <label class="l">حجم الصفحة</label>
+        <div class="seg" id="size"><button data-v="a4">A4</button><button data-v="fit">بحجم الصورة</button></div>
+      </div>
+      <label class="l">الجودة</label>
+      <div class="seg" id="q"><button data-v="s">ملف صغير (واتساب)</button><button data-v="m">عادية</button><button data-v="h">عالية</button></div>
+      <button class="btn" id="go">💾 حفظ وإرسال</button>
+      <div class="bar" id="bar" hidden><i></i></div><div class="st" id="st"></div>
+      <div class="two"><button class="btn gold" id="again">📷 مسح جديد</button><button class="btn gold" id="clear">🗑 مسح الكل</button></div>
+    </section>
+  </div>
+</main>
+
+<div id="viewer" hidden>
+  <div class="vt"><span id="vTitle"></span><button id="vClose">تم ✓</button></div>
+  <div class="big"><canvas id="vCv"></canvas></div>
+  <div class="seg" id="vF"></div>
+  <div class="vc"><button id="vL">⟲ يسار</button><button id="vR">⟳ يمين</button><button id="vPrev">→ قبل</button><button id="vNext">بعد ←</button><button class="del" id="vDel">🗑 حذف</button></div>
+</div>
+<div id="busy" hidden><div id="busyT">…جاري التجهيز</div></div>
+
+<script src="../jspdf.umd.min.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const A = window.AndroidBridge;
+const KEY = "scanner-v1";
+let st = { fmt: "pdf", size: "a4", q: "m", all: "orig" };
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const FILTERS = [["orig", "الأصلية"], ["enh", "✨ تحسين"], ["clean", "🌗 بدون ظل"], ["gray", "رمادي"], ["bw", "أبيض وأسود"]];
+const Q = { s: { max: 1400, jq: .72 }, m: { max: 2000, jq: .82 }, h: { max: 3000, jq: .92 } };
+let pages = [];   // {src, img, rot, f, thumb}
+let cur = -1;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const busy = (on, t) => { $("#busy").hidden = !on; if (t) $("#busyT").textContent = t; };
+function stat(t, cls) { const e = $("#st"); e.textContent = t || ""; e.className = "st" + (cls ? " " + cls : ""); }
+function setBar(f) { const b = $("#bar"); b.hidden = f == null; if (f != null) b.firstElementChild.style.width = Math.round(f * 100) + "%"; }
+const canvasOf = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("img")); i.src = src; });
+const pad = n => String(n).padStart(2, "0");
+function defName() { const d = new Date(); return `مسح ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}`; }
+
+/* ---------- البدء: صورة واحدة / دفعة ---------- */
+let scanning = false;
+function scan(lim) {
+  if (A && A.scanDocs) { scanning = true; try { A.scanDocs(lim); return; } catch (e) { scanning = false; } }
+  const f = $("#fileIn"); f.multiple = lim > 1; f.value = ""; f.click();
+}
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => scan(+b.dataset.lim));
+$("#more").onclick = () => scan(100);
+$("#again").onclick = () => { reset(); scan(1); };
+$("#clear").onclick = () => { if (confirm("بدك تمسح كل الصفحات؟")) reset(); };
+function reset() { pages = []; $("#name").value = ""; draw(); }
+window.onScanned = async (list, err) => {
+  scanning = false;
+  if (!list) { stat(err === "fail" ? "الماسح غير متوفر على هذا الجهاز، رح يفتح الكاميرا العادية" : "", "bad"); if (err === "fail") { const f = $("#fileIn"); f.value = ""; f.click(); } return; }
+  if (!list.length) return;
+  await addPages(list);
+};
+$("#fileIn").onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; await addPages(fs.map(f => URL.createObjectURL(f))); };
+
+async function addPages(srcs) {
+  busy(true, "…جاري تجهيز الصفحات");
+  for (const src of srcs) { try { const img = await loadImg(src); const p = { src, img, rot: 0, f: st.all }; pages.push(p); await makeThumb(p); } catch (e) {} }
+  if (!$("#name").value) $("#name").value = defName();
+  busy(false); draw();
+}
+
+/* ---------- المعالجة ---------- */
+function rotated(img, rot, max) {
+  let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; const s = Math.min(1, max / Math.max(w, h)); w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s));
+  const r = ((rot % 4) + 4) % 4, c = canvasOf(r % 2 ? h : w, r % 2 ? w : h), x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingQuality = "high"; x.translate(c.width / 2, c.height / 2); x.rotate(r * Math.PI / 2); x.drawImage(img, -w / 2, -h / 2, w, h); return c;
+}
+function maxFilter(img, r) {
+  const { width: w, height: h, data: d } = img, o = new Uint8ClampedArray(d.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m0 = 0, m1 = 0, m2 = 0; for (let j = -r; j <= r; j++) { const yy = Math.min(h - 1, Math.max(0, y + j)); for (let i = -r; i <= r; i++) { const xx = Math.min(w - 1, Math.max(0, x + i)), k = (yy * w + xx) * 4; if (d[k] > m0) m0 = d[k]; if (d[k + 1] > m1) m1 = d[k + 1]; if (d[k + 2] > m2) m2 = d[k + 2]; } }
+    const k = (y * w + x) * 4; o[k] = m0; o[k + 1] = m1; o[k + 2] = m2; o[k + 3] = 255; }
+  return new ImageData(o, w, h);
+}
+/* خلفية الورقة (الإضاءة والظل) تُقدَّر من صورة مصغّرة ثم تُقسَم عليها */
+function background(cv) {
+  const w = cv.width, h = cv.height, bw = Math.max(6, Math.round(w / 22)), bh = Math.max(6, Math.round(h / 22));
+  const sc = canvasOf(bw, bh), sx = sc.getContext("2d", { willReadFrequently: true }); sx.imageSmoothingQuality = "high"; sx.drawImage(cv, 0, 0, bw, bh);
+  sx.putImageData(maxFilter(maxFilter(sx.getImageData(0, 0, bw, bh), 1), 1), 0, 0);
+  const big = canvasOf(w, h), bx = big.getContext("2d", { willReadFrequently: true }); bx.imageSmoothingQuality = "high"; bx.filter = "blur(" + Math.max(2, Math.round(w / 160)) + "px)"; bx.drawImage(sc, -8, -8, w + 16, h + 16);
+  return bx.getImageData(0, 0, w, h).data;
+}
+function applyFilter(cv, f) {
+  if (f === "orig") return cv;
+  const w = cv.width, h = cv.height, x = cv.getContext("2d", { willReadFrequently: true });
+  if (f === "enh") {
+    const o = canvasOf(w, h), ox = o.getContext("2d", { willReadFrequently: true }); ox.filter = "contrast(1.18) saturate(1.12) brightness(1.05)"; ox.drawImage(cv, 0, 0);
+    /* شدّ المستويات: أغمق 1% أسود وأفتح 1% أبيض */
+    const img = ox.getImageData(0, 0, w, h), d = img.data, hist = new Uint32Array(256);
+    for (let i = 0; i < d.length; i += 16) hist[(d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8]++;
+    const tot = d.length / 16; let a = 0, lo = 0, hi = 255; for (let i = 0; i < 256; i++) { a += hist[i]; if (a > tot * .01) { lo = i; break; } }
+    a = 0; for (let i = 255; i >= 0; i--) { a += hist[i]; if (a > tot * .01) { hi = i; break; } }
+    const k = 255 / Math.max(30, hi - lo); for (let i = 0; i < d.length; i += 4) { d[i] = (d[i] - lo) * k; d[i + 1] = (d[i + 1] - lo) * k; d[i + 2] = (d[i + 2] - lo) * k; }
+    ox.putImageData(img, 0, 0); return o;
+  }
+  const img = x.getImageData(0, 0, w, h), d = img.data, B = background(cv), lo = 38, k = 255 / (228 - lo);
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i] * 255 / Math.max(B[i], 40), g = d[i + 1] * 255 / Math.max(B[i + 1], 40), b = d[i + 2] * 255 / Math.max(B[i + 2], 40);
+    r = (r - lo) * k; g = (g - lo) * k; b = (b - lo) * k;
+    if (f !== "clean") { let l = r * .3 + g * .59 + b * .11; if (f === "bw") l = l < 175 ? 0 : 255; r = g = b = l; }
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+  x.putImageData(img, 0, 0); return cv;
+}
+const render = (p, max) => applyFilter(rotated(p.img, p.rot, max), p.f);
+async function makeThumb(p) { p.thumb = render(p, 260); await sleep(0); }
+
+/* ---------- العرض ---------- */
+function segInto(el, items, val, on) { el.innerHTML = items.map(([v, t]) => `<button data-v="${v}"${v === val ? ' class="on"' : ""}>${t}</button>`).join(""); el.querySelectorAll("button").forEach(b => b.onclick = () => on(b.dataset.v)); }
+function draw() {
+  $("#start").hidden = pages.length > 0; $("#work").hidden = !pages.length;
+  $("#cnt").textContent = pages.length ? `(${pages.length})` : "";
+  const box = $("#thumbs"); box.innerHTML = "";
+  pages.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "th";
+    d.innerHTML = `<span class="n">${i + 1}</span><div class="ctl"><button data-a="up" title="قبل">→</button><button data-a="rot" title="تدوير">⟳</button><button data-a="dn" title="بعد">←</button><button data-a="del" title="حذف">✕</button></div>`;
+    const c = p.thumb; d.insertBefore(c, d.querySelector(".ctl")); c.onclick = () => openV(i);
+    d.querySelectorAll(".ctl button").forEach(b => b.onclick = async () => {
+      const a = b.dataset.a;
+      if (a === "del") pages.splice(i, 1);
+      else if (a === "rot") { p.rot = (p.rot + 1) % 4; await makeThumb(p); }
+      else if (a === "up" && i > 0) [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]];
+      else if (a === "dn" && i < pages.length - 1) [pages[i + 1], pages[i]] = [pages[i], pages[i + 1]];
+      draw();
+    });
+    box.appendChild(d);
+  });
+  const allSame = pages.length && pages.every(p => p.f === pages[0].f) ? pages[0].f : (pages.length ? "" : st.all);
+  segInto($("#allF"), FILTERS, allSame, async v => { st.all = v; save(); busy(true, "…جاري التحسين"); for (const p of pages) { p.f = v; await makeThumb(p); } busy(false); draw(); });
+  segInto($("#fmt"), [["pdf", "PDF"], ["jpg", "صور JPG"]], st.fmt, v => { st.fmt = v; save(); draw(); });
+  segInto($("#size"), [["a4", "A4"], ["fit", "بحجم الصورة"]], st.size, v => { st.size = v; save(); draw(); });
+  segInto($("#q"), [["s", "ملف صغير (واتساب)"], ["m", "عادية"], ["h", "عالية"]], st.q, v => { st.q = v; save(); draw(); });
+  $("#pdfOpts").hidden = st.fmt !== "pdf";
+}
+
+/* ---------- عارض الصفحة ---------- */
+function openV(i) { cur = i; $("#viewer").hidden = false; showV(); }
+function showV() {
+  const p = pages[cur]; if (!p) { closeV(); return; }
+  $("#vTitle").textContent = `صفحة ${cur + 1} من ${pages.length}`;
+  const c = render(p, 1100), v = $("#vCv"); v.width = c.width; v.height = c.height; v.getContext("2d").drawImage(c, 0, 0);
+  segInto($("#vF"), FILTERS, p.f, async f => { p.f = f; await makeThumb(p); showV(); });
+}
+async function closeV() { $("#viewer").hidden = true; cur = -1; draw(); }
+$("#vClose").onclick = closeV;
+$("#vL").onclick = async () => { const p = pages[cur]; p.rot = (p.rot + 3) % 4; await makeThumb(p); showV(); };
+$("#vR").onclick = async () => { const p = pages[cur]; p.rot = (p.rot + 1) % 4; await makeThumb(p); showV(); };
+$("#vPrev").onclick = () => { if (cur > 0) { cur--; showV(); } };
+$("#vNext").onclick = () => { if (cur < pages.length - 1) { cur++; showV(); } };
+$("#vDel").onclick = () => { pages.splice(cur, 1); if (!pages.length) { closeV(); return; } cur = Math.min(cur, pages.length - 1); showV(); };
+window.__back = () => { if (!$("#viewer").hidden) { closeV(); return true; } return false; };
+
+/* ---------- التسمية الصوتية ---------- */
+window.onNativeVoice = (id, text) => { $("#mic").classList.remove("rec"); if (text) { $("#name").value = String(text).trim(); stat("✓ انكتب الاسم: " + text, "ok"); } };
+window.onNativeVoiceError = () => { $("#mic").classList.remove("rec"); };
+$("#mic").onclick = () => {
+  if (A && A.startVoice) { $("#mic").classList.add("rec"); A.startVoice("scanName"); return; }
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) { stat("التسمية الصوتية بتشتغل داخل التطبيق", "bad"); return; }
+  const r = new R(); r.lang = "ar-JO"; $("#mic").classList.add("rec"); r.onresult = e => window.onNativeVoice("scanName", e.results[0][0].transcript); r.onend = () => $("#mic").classList.remove("rec"); r.start();
+};
+
+/* ---------- الحفظ والإرسال ---------- */
+const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = no; f.readAsDataURL(blob); });
+const toBlob = (c, q) => new Promise(r => c.toBlob(r, "image/jpeg", q));
+async function saveBlob(blob, name, mime) {
+  if (A && A.saveBegin) {
+    if (!A.saveBegin(name, mime)) throw new Error("تعذّر إنشاء الملف");
+    const CH = 3 * 1024 * 1024;
+    for (let o = 0; o < blob.size; o += CH) if (!A.saveChunk(await b64(blob.slice(o, o + CH)))) throw new Error("تعذّرت الكتابة (المساحة ممتلئة؟)");
+    A.saveEnd(name); return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const safe = n => String(n || "").replace(/[\\/:*?"<>|]/g, "-").trim() || defName();
+$("#go").onclick = async () => {
+  if (!pages.length) return;
+  const name = safe($("#name").value), q = Q[st.q];
+  $("#go").disabled = true; setBar(0);
+  try {
+    if (st.fmt === "pdf") {
+      const { jsPDF } = window.jspdf; let doc = null;
+      for (let i = 0; i < pages.length; i++) {
+        stat(`…صفحة ${i + 1} من ${pages.length}`); await sleep(10);
+        const c = render(pages[i], q.max), data = c.toDataURL("image/jpeg", q.jq), land = c.width > c.height;
+        let pw, ph; if (st.size === "a4") { pw = land ? 297 : 210; ph = land ? 210 : 297; } else { pw = c.width * 0.2; ph = c.height * 0.2; }
+        if (!doc) doc = new jsPDF({ orientation: land ? "l" : "p", unit: "mm", format: [pw, ph], compress: true }); else doc.addPage([pw, ph], land ? "l" : "p");
+        let w = pw, h = c.height * pw / c.width; if (h > ph) { h = ph; w = c.width * ph / c.height; }
+        doc.addImage(data, "JPEG", (pw - w) / 2, (ph - h) / 2, w, h, undefined, "FAST");
+        c.width = c.height = 0; setBar((i + 1) / pages.length * .9);
+      }
+      stat("…جاري الحفظ"); await saveBlob(doc.output("blob"), name + ".pdf", "application/pdf");
+    } else {
+      const B = A && A.batchBegin; if (B) A.batchBegin();
+      try {
+        for (let i = 0; i < pages.length; i++) {
+          stat(`…صورة ${i + 1} من ${pages.length}`); const c = render(pages[i], q.max);
+          await saveBlob(await toBlob(c, q.jq), pages.length > 1 ? `${name} - ${i + 1}.jpg` : name + ".jpg", "image/jpeg"); c.width = c.height = 0;
+          setBar((i + 1) / pages.length); await sleep(B ? 10 : 400);
+        }
+      } finally { if (B) A.batchEnd("image/jpeg"); }
+    }
+    setBar(1); stat(`✓ انحفظ «${name}» بالتنزيلات — اختار وين تبعته`, "ok");
+  } catch (e) { stat("تعذّر الحفظ: " + (e.message || e), "bad"); }
+  finally { $("#go").disabled = false; setTimeout(() => setBar(null), 1500); }
+};
+
+draw();
+</script>
+</body>
+</html>

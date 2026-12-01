@@ -49,6 +49,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import android.content.IntentSender;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult;
 import java.util.Iterator;
 
 public class MainActivity extends Activity {
@@ -58,6 +62,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1;
     private static final int REQ_VOICE = 2;
     private static final int REQ_GEO = 3;
+    private static final int REQ_SCAN = 4;
     private android.webkit.GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
 
@@ -185,6 +190,8 @@ public class MainActivity extends Activity {
         if (old == null) return;
         long limit = System.currentTimeMillis() - 24L * 3600 * 1000;
         for (File f : old) if (f.lastModified() < limit) f.delete();
+        File[] sc = new File(sharedDir, "scan").listFiles();
+        if (sc != null) for (File f : sc) if (f.lastModified() < limit) f.delete();
     }
 
     @SuppressWarnings("deprecation")
@@ -334,6 +341,28 @@ public class MainActivity extends Activity {
             fileCallback.onReceiveValue(result);
             fileCallback = null;
 
+        } else if (requestCode == REQ_SCAN) {
+            org.json.JSONArray arr = new org.json.JSONArray();
+            if (resultCode == RESULT_OK && data != null) {
+                GmsDocumentScanningResult r = GmsDocumentScanningResult.fromActivityResultIntent(data);
+                if (r != null && r.getPages() != null) {
+                    File dir = new File(sharedDir, "scan");
+                    dir.mkdirs();
+                    long ts = System.currentTimeMillis();
+                    int i = 0;
+                    for (GmsDocumentScanningResult.Page pg : r.getPages()) {
+                        File f = new File(dir, "S" + ts + "_" + (i++) + ".jpg");
+                        try (java.io.InputStream in = getContentResolver().openInputStream(pg.getImageUri());
+                             FileOutputStream os = new FileOutputStream(f)) {
+                            byte[] buf = new byte[65536]; int n;
+                            while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                            arr.put("/shared/scan/" + f.getName());
+                        } catch (Exception ignored) { }
+                    }
+                }
+            }
+            js("window.onScanned&&window.onScanned(" + arr.toString() + ")");
+
         } else if (requestCode == REQ_VOICE) {
             String id = voiceId;
             voiceId = null;
@@ -391,6 +420,29 @@ public class MainActivity extends Activity {
     /* ---------- JavaScript bridge ---------- */
 
     private class Bridge {
+
+        /* الماسح الضوئي: صفحة واحدة أو دفعة صفحات */
+        @JavascriptInterface
+        public void scanDocs(final int limit) {
+            runOnUiThread(() -> {
+                try {
+                    GmsDocumentScannerOptions opts = new GmsDocumentScannerOptions.Builder()
+                            .setGalleryImportAllowed(true)
+                            .setPageLimit(Math.max(1, Math.min(100, limit)))
+                            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+                            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+                            .build();
+                    GmsDocumentScanning.getClient(opts).getStartScanIntent(MainActivity.this)
+                            .addOnSuccessListener(sender -> {
+                                try { startIntentSenderForResult(sender, REQ_SCAN, null, 0, 0, 0); }
+                                catch (IntentSender.SendIntentException e) { js("window.onScanned&&window.onScanned(null,'fail')"); }
+                            })
+                            .addOnFailureListener(e -> js("window.onScanned&&window.onScanned(null,'fail')"));
+                } catch (Throwable t) {
+                    js("window.onScanned&&window.onScanned(null,'fail')");
+                }
+            });
+        }
 
         @JavascriptInterface
         public void startVoice(final String id) {

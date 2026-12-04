@@ -209,6 +209,7 @@ public class MainActivity extends Activity {
             uris.add(intent.getData());
         }
         if (uris.isEmpty()) return;
+        final boolean isView = Intent.ACTION_VIEW.equals(action);
         intent.setAction(null);   // handle each share only once
         new Thread(() -> {
             JSONArray arr = new JSONArray();
@@ -242,6 +243,17 @@ public class MainActivity extends Activity {
             }
             if (arr.length() == 0) return;
             final String json = arr.toString();
+            /* فتح ملف PDF من خارج التطبيق ← قارئ PDF الخاص */
+            try {
+                JSONObject first = arr.getJSONObject(0);
+                if (isView && first.optString("mime").contains("pdf")) {
+                    final String vu = "https://appassets.androidplatform.net/assets/pdfview/index.html?f="
+                            + java.net.URLEncoder.encode(first.getString("url"), "UTF-8")
+                            + "&n=" + java.net.URLEncoder.encode(first.optString("name", "ملف.pdf"), "UTF-8");
+                    runOnUiThread(() -> web.loadUrl(vu));
+                    return;
+                }
+            } catch (Exception ignored) { }
             runOnUiThread(() -> {
                 String cur = web.getUrl();
                 if (pageReady && cur != null && cur.startsWith(HISAS_URL)) deliverShared(json);

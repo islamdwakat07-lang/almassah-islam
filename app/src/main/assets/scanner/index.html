@@ -238,7 +238,7 @@ $("#vR").onclick = async () => { const p = pages[cur]; p.rot = (p.rot + 1) % 4; 
 $("#vPrev").onclick = () => { if (cur > 0) { cur--; showV(); } };
 $("#vNext").onclick = () => { if (cur < pages.length - 1) { cur++; showV(); } };
 $("#vDel").onclick = () => { pages.splice(cur, 1); if (!pages.length) { closeV(); return; } cur = Math.min(cur, pages.length - 1); showV(); };
-window.__back = () => { if (!$("#viewer").hidden) { closeV(); return true; } return false; };
+window.__back = () => { if (!$("#viewer").hidden) { closeV(); return 1; } return 0; };
 
 /* ---------- التسمية الصوتية ---------- */
 window.onNativeVoice = (id, text) => { $("#mic").classList.remove("rec"); if (text) { $("#name").value = String(text).trim(); stat("✓ انكتب الاسم: " + text, "ok"); } };

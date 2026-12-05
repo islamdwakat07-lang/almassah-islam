@@ -108,6 +108,16 @@ body.open .sheet-bg{opacity:1;pointer-events:auto}
   .deskproj .dp b{display:block;color:var(--green-2);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .deskproj .dp small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* ---------- الهاتف: الغلاف والشريطان ثابتين، والتطبيقات بس هي اللي بتتحرك ---------- */
+@media (max-width:759px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  .screen{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  .side>.ui.cover,.sky,.spacer{flex:none}
+  .cards{display:block;order:1;flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#023a1a;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}
+  .cards::-webkit-scrollbar{display:none}
+  .fill{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .cmp-hit{border-radius:50%;animation:cmpPulse 2.6s ease-in-out 3}
 @keyframes cmpPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,225,130,0)}50%{box-shadow:0 0 18px 6px rgba(255,225,130,.55)}}
@@ -264,6 +274,10 @@ try { if (window.AndroidBridge && AndroidBridge.appVersion) ver = "النسخة 
 $("#ver2").textContent = ver; $("#verSet").textContent = ver;
 
 /* ارتفاع الشريط السفلي يتبع عرض الشاشة */
+/* حفظ مكان التمرير بين التطبيقات */
+(() => { const c = document.querySelector(".cards"); if (!c) return;
+  try { const y = +sessionStorage.getItem("home-cards-y") || 0; if (y) requestAnimationFrame(() => c.scrollTop = y); } catch (e) {}
+  let t = 0; c.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { try { sessionStorage.setItem("home-cards-y", c.scrollTop); } catch (e) {} }, 150); }, { passive: true }); })();
 const fitNav = () => { const h = document.querySelector(".nav").getBoundingClientRect().height; document.documentElement.style.setProperty("--navh", h + "px"); };
 addEventListener("resize", fitNav); document.querySelector(".nbar img").addEventListener("load", fitNav); fitNav();
 

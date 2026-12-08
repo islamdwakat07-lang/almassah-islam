@@ -63,6 +63,20 @@ h2{margin:0 0 8px;font:700 17px "Reem Kufi","IBM Plex Sans Arabic";color:#0c3b26
 #menu .mi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 8px;font:700 15.5px "IBM Plex Sans Arabic";color:#0c3b26;text-align:right;border-radius:12px;cursor:pointer;text-decoration:none}
 #menu .mi:active{background:#f3ead2}
 #menu .mi span{width:28px;text-align:center;font-size:20px}
+/* اختيار صفحات للإرسال كصور */
+body.sel .pg{cursor:pointer}
+body.sel .textLayer{pointer-events:none}
+.pg .ck{position:absolute;top:8px;right:8px;z-index:5;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 2px #c99a2e,0 2px 6px rgba(0,0,0,.35);display:none;place-items:center;font:700 19px sans-serif;color:#fff}
+body.sel .pg .ck{display:grid}
+.pg.picked{outline:4px solid #e6c35f;outline-offset:-2px}
+.pg.picked .ck{background:#17613f}
+.pg.picked::after{content:"";position:absolute;inset:0;background:rgba(23,97,63,.12);pointer-events:none;z-index:3}
+#selBar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#155a3a,#0c3b26);border-top:2px solid #c99a2e;box-shadow:0 -8px 20px rgba(0,0,0,.4)}
+#selBar .cnt{flex:1;color:#fff6d6;font-weight:700;font-size:14px}
+#selBar button{border:0;border-radius:12px;padding:9px 12px;font:700 14px "IBM Plex Sans Arabic";cursor:pointer}
+#selBar .go{background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00}
+#selBar .go:disabled{opacity:.5}
+#selBar .alt{background:rgba(255,246,214,.14);color:#f3dc93;box-shadow:inset 0 0 0 1px rgba(230,195,95,.4)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;background:#0c3b26;color:#fff6d6;border:1px solid #c99a2e;border-radius:12px;padding:8px 16px;font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.4);max-width:90vw;text-align:center}
 #load{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(5,25,15,.35);color:#fff6d6;font-weight:700}
 #load div{background:#0c3b26;border:1.5px solid #e6c35f;border-radius:16px;padding:14px 22px}
@@ -101,12 +115,14 @@ h2{margin:0 0 8px;font:700 17px "Reem Kufi","IBM Plex Sans Arabic";color:#0c3b26
 <div id="menu" hidden><div class="sh"><div class="grab"></div>
   <button class="mi" id="mShare"><span>📤</span>مشاركة / إرسال الملف</button>
   <button class="mi" id="mSave"><span>💾</span>حفظ نسخة بالتنزيلات</button>
+  <button class="mi" id="mPick"><span>🖼️</span>إرسال صفحات كصور (اختار صفحة أو أكثر)</button>
   <button class="mi" id="mGo"><span>🔢</span>روح لصفحة…</button>
   <button class="mi" id="mNight"><span>🌙</span>الوضع الليلي</button>
-  <button class="mi" id="mImg"><span>🖼️</span>حوّل الصفحات لصور</button>
+  <button class="mi" id="mImg"><span>🔄</span>تحويل صيغة (PDF ↔ صور)</button>
   <label class="mi"><span>📂</span>افتح ملف ثاني<input type="file" id="fileIn2" accept="application/pdf,.pdf" hidden></label>
   <button class="mi" id="mInfo"><span>ℹ️</span>معلومات الملف</button>
 </div></div>
+<div id="selBar" hidden><span class="cnt" id="selCnt">اضغط على الصفحات اللي بدك إياها</span><button class="alt" id="selAll">الكل</button><button class="go" id="selGo" disabled>📤 إرسال</button><button class="alt" id="selX">✕</button></div>
 <div id="load" hidden><div id="loadT">…جاري فتح الملف</div></div>
 <div id="toast" hidden></div>
 
@@ -187,7 +203,7 @@ async function layout() {
   for (let i = 1; i <= PDF.numPages; i++) { const p = await PDF.getPage(i), v = p.getViewport({ scale: 1 }); sizes.push({ w: v.width, h: v.height }); if (i > 400) break; }
   while (sizes.length < PDF.numPages) sizes.push(sizes[sizes.length - 1]);
   const box = $("#pages"); box.innerHTML = ""; nodes = [];
-  for (let i = 0; i < PDF.numPages; i++) { const d = document.createElement("div"); d.className = "pg"; d.dataset.n = i + 1; d.innerHTML = `<span class="num">${i + 1}</span>`; box.appendChild(d); nodes.push({ el: d, scale: 0, busy: false }); }
+  for (let i = 0; i < PDF.numPages; i++) { const d = document.createElement("div"); d.className = "pg"; d.dataset.n = i + 1; d.innerHTML = `<span class="num">${i + 1}</span><span class="ck">✓</span>`; box.appendChild(d); nodes.push({ el: d, scale: 0, busy: false }); }
   zoom = 1; applySize();
 }
 function viewW() { return $("#view").clientWidth || window.innerWidth; }
@@ -263,9 +279,64 @@ document.addEventListener("touchmove", e => { if (!pinch || e.touches.length !==
   const v = vEl(), P = $("#pages"); P.style.transformOrigin = `${v.scrollLeft + pinch.cx}px ${v.scrollTop + pinch.cy}px`; P.style.transform = `scale(${pinch.s})`; }, { passive: false });
 document.addEventListener("touchend", e => { if (!pinch || e.touches.length >= 2) return; const p = pinch; pinch = null; const P = $("#pages"); P.style.transform = ""; setZoom(zoom * p.s, p.cx, p.cy); });
 /* نقرتين = ملء العرض / تكبير */
-let lastTap = 0; $("#view").addEventListener("click", e => { const now = Date.now(); if (now - lastTap < 300) { const r = vEl().getBoundingClientRect(); setZoom(zoom > 1.05 ? 1 : 2, e.clientX - r.left, e.clientY - r.top); lastTap = 0; } else { lastTap = now; footToggle(); } });
+let lastTap = 0; $("#view").addEventListener("click", e => { if (SEL) { const pg = e.target.closest(".pg"); if (pg) togglePick(+pg.dataset.n); return; } const now = Date.now(); if (now - lastTap < 300) { const r = vEl().getBoundingClientRect(); setZoom(zoom > 1.05 ? 1 : 2, e.clientX - r.left, e.clientY - r.top); lastTap = 0; } else { lastTap = now; footToggle(); } });
 let footT = 0; function footShow() { $("#foot").classList.remove("hide"); clearTimeout(footT); footT = setTimeout(() => $("#foot").classList.add("hide"), 3500); }
 function footToggle() { $("#foot").classList.contains("hide") ? footShow() : $("#foot").classList.add("hide"); }
+
+/* ---------- اختيار صفحات وإرسالها كصور ---------- */
+let SEL = false; const picked = new Set();
+function selMode(on, first) {
+  SEL = on; picked.clear(); document.body.classList.toggle("sel", on);
+  nodes.forEach(n => n.el.classList.remove("picked"));
+  $("#selBar").hidden = !on; $("#foot").hidden = on || !PDF;
+  if (on && first) togglePick(first); else selUpd();
+  if (on && !first) toast("اضغط على الصفحات اللي بدك ترسلها", 2500);
+}
+function togglePick(n) { const el = nodes[n - 1] && nodes[n - 1].el; if (!el) return; picked.has(n) ? picked.delete(n) : picked.add(n); el.classList.toggle("picked", picked.has(n)); selUpd(); }
+function selUpd() { const k = picked.size; $("#selCnt").textContent = k ? (k === 1 ? "اخترت صفحة وحدة" : k === 2 ? "اخترت صفحتين" : `اخترت ${k} ${k <= 10 ? "صفحات" : "صفحة"}`) : "اضغط على الصفحات اللي بدك إياها"; $("#selGo").disabled = !k; }
+$("#mPick").onclick = () => { $("#menu").hidden = true; selMode(true); };
+$("#selX").onclick = () => selMode(false);
+$("#selAll").onclick = () => { const all = picked.size === nodes.length; nodes.forEach((n, i) => { all ? picked.delete(i + 1) : picked.add(i + 1); n.el.classList.toggle("picked", !all); }); selUpd(); };
+let lpT = 0, lpXY = null;
+$("#view").addEventListener("touchstart", e => { if (SEL || e.touches.length !== 1) return; const pg = e.target.closest(".pg"); if (!pg) return; lpXY = [e.touches[0].clientX, e.touches[0].clientY];
+  lpT = setTimeout(() => { lpT = 0; if (navigator.vibrate) navigator.vibrate(30); selMode(true, +pg.dataset.n); }, 650); }, { passive: true });
+$("#view").addEventListener("touchmove", e => { if (lpT && lpXY && Math.hypot(e.touches[0].clientX - lpXY[0], e.touches[0].clientY - lpXY[1]) > 12) { clearTimeout(lpT); lpT = 0; } }, { passive: true });
+$("#view").addEventListener("touchend", () => { clearTimeout(lpT); lpT = 0; }, { passive: true });
+async function pageJpeg(n) {
+  const page = await PDF.getPage(n), v1 = page.getViewport({ scale: 1 });
+  let sc = 2400 / Math.max(v1.width, v1.height); sc = Math.max(1.5, Math.min(sc, 4));
+  const vp = page.getViewport({ scale: sc }), c = document.createElement("canvas"); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  const x = c.getContext("2d", { alpha: false }); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: x, viewport: vp }).promise;
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .9)); c.width = c.height = 0; return blob;
+}
+$("#selGo").onclick = async () => {
+  const list = [...picked].sort((a, b) => a - b); if (!list.length) return;
+  const base = NAME.replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|]/g, "-");
+  $("#selGo").disabled = true;
+  try {
+    if (list.length === 1 && A && A.shareTo) {
+      loading(true, "…جاري تجهيز الصورة");
+      const b = await pageJpeg(list[0]); A.shareTo(`${base} - صفحة ${list[0]}.jpg`, await b64(b), "image/jpeg", "");
+    } else if (A && A.batchBegin && A.saveBegin) {
+      A.batchBegin();
+      try {
+        for (let i = 0; i < list.length; i++) {
+          loading(true, `…صورة ${i + 1} من ${list.length}`);
+          const b = await pageJpeg(list[i]), nm = `${base} - صفحة ${list[i]}.jpg`;
+          if (!A.saveBegin(nm, "image/jpeg")) throw new Error("save");
+          const CH = 3 * 1048576; for (let o = 0; o < b.size; o += CH) if (!A.saveChunk(await b64(b.slice(o, o + CH)))) throw new Error("save");
+          A.saveEnd(nm); await sleep(10);
+        }
+      } finally { A.batchEnd("image/jpeg"); }
+    } else {
+      const files = []; for (let i = 0; i < list.length; i++) { loading(true, `…صورة ${i + 1} من ${list.length}`); files.push(new File([await pageJpeg(list[i])], `${base} - صفحة ${list[i]}.jpg`, { type: "image/jpeg" })); }
+      try { await navigator.share({ files }); } catch (e) { files.forEach(f => { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); }); }
+    }
+    loading(false); selMode(false);
+  } catch (e) { loading(false); toast("تعذّر تجهيز الصور", 3000); }
+  $("#selGo").disabled = false;
+};
 
 /* ---------- البحث ---------- */
 let hits = [], hitI = -1, query = "", texts = null;
@@ -308,12 +379,13 @@ $("#mInfo").onclick = async () => { $("#menu").hidden = true; let m = {}; try { 
 /* زر الرجوع: يسكّر القائمة/البحث، وبعدين يرجع لشاشة الملفات */
 function backStep() {
   if (!$("#menu").hidden) { $("#menu").hidden = true; return true; }
+  if (SEL) { selMode(false); return true; }
   if (!$("#find").hidden) { $("#fClose").click(); return true; }
   if (PDF && $("#start").hidden && !OPENED_EXT) { closeDoc(); return true; }
   return false;
 }
 window.__back = () => backStep() ? 1 : 0;
-function closeDoc() { $("#view").hidden = true; $("#foot").hidden = true; $("#bFind").hidden = true; $("#bMenu").hidden = true; $("#find").hidden = true; $("#start").hidden = false; $("#ttl").textContent = "قارئ PDF"; $("#pages").innerHTML = ""; nodes = []; try { PDF.destroy(); } catch (e) {} PDF = null; KEYF = ""; drawRecent(); }
+function closeDoc() { if (SEL) selMode(false); $("#view").hidden = true; $("#foot").hidden = true; $("#bFind").hidden = true; $("#bMenu").hidden = true; $("#find").hidden = true; $("#start").hidden = false; $("#ttl").textContent = "قارئ PDF"; $("#pages").innerHTML = ""; nodes = []; try { PDF.destroy(); } catch (e) {} PDF = null; KEYF = ""; drawRecent(); }
 
 /* ---------- فتح ملف مرسَل من خارج التطبيق (?f=) ---------- */
 const prm = new URLSearchParams(location.search), OPENED_EXT = !!prm.get("f");

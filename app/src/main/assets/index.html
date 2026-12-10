@@ -1147,6 +1147,7 @@ const GEM_ERR = {network:"تعذّر الاتصال بـ Gemini. تأكد من �
 const GEO = "https://orthophotos.geomolg.ps/adaptor/rest/services";
 const ORTHO = ["Orthophotos_WB_2025_15cm_tif_PG1923", "Orthophotos_WB_2024_15cm_tif_PG1923", "Orthophotos_WB_2022_15cm_tif_PG1923_05", "Orthophoto_WB_2022_15cm_jp2_PG1923_06"];
 function httpGet(url, binary){
+  if (window.geoWithToken) url = geoWithToken(url);   // جيومولج صار يطلب المفتاح لكل الخدمات
   if (window.AndroidBridge && AndroidBridge.httpGet){
     return new Promise((res, rej) => {
       const id = "g" + (++nhSeq);

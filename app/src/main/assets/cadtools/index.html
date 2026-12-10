@@ -51,7 +51,7 @@ select,input[type=text]{border:1.5px solid #e2cf98;border-radius:10px;padding:7p
 <div id="tabs"><button data-t="area" class="on">📏 مساحة من نقاط الرصد</button><button data-t="fit">🧩 تركيب ملف على ملف</button></div>
 <canvas id="cv"></canvas>
 <div class="hint" id="hint"></div>
-<div class="tb"><button id="zIn">＋</button><button id="zOut">－</button><button id="zAll" title="عرض الكل">⛶</button></div>
+<div class="tb"><button id="tOpen" title="افتح ملف جديد">📂</button><button id="tUndo" title="تراجع">↩️</button><button id="zIn">＋</button><button id="zOut">－</button><button id="zAll" title="عرض الكل">⛶</button></div>
 
 <div id="panel"><div class="grab" id="grab"></div><div class="body">
   <!-- ===== مساحة من نقاط الرصد ===== -->
@@ -84,6 +84,8 @@ select,input[type=text]{border:1.5px solid #e2cf98;border-radius:10px;padding:7p
     </div>
   </section>
 </div></div>
+<div id="openSh" hidden style="position:fixed;inset:0;z-index:80;background:rgba(5,25,15,.45)"><div style="position:absolute;left:0;right:0;bottom:0;background:#fffcf3;border-top:2px solid #c99a2e;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px))">
+  <h3>📂 افتح ملف جديد</h3><div class="row" id="openOpts"></div><button class="b r" id="openX" style="width:100%;margin-top:6px">إلغاء</button></div></div>
 <div id="toast" hidden></div>
 <div id="busy" hidden><div id="busyT">…</div></div>
 
@@ -199,12 +201,37 @@ function DXF() {
   return W;
 }
 
+/* =================== التراجع: كل خطوة بتنحفظ، والتراجع بيرجع خطوة خطوة لحد ما يشيل الملفات =================== */
+const HIST = [];
+function snapState() { return { mode, PTS, RAW, ptsName, cols: $("#cols").value, shape: shape.slice(), closed, shapes: shapes.map(x => ({ idx: x.idx.slice() })), FA, FB, picks: picks.map(p => p.slice()), keep: $("#keepScale").checked }; }
+function push() { HIST.push(snapState()); if (HIST.length > 300) HIST.shift(); }
+function undo() {
+  const st = HIST.pop(); if (!st) { toast("ما في إشي ترجع عليه"); return; }
+  ({ PTS, RAW, ptsName, shape, closed, shapes, FA, FB, picks } = st); $("#cols").value = st.cols; $("#keepScale").checked = st.keep;
+  if (st.mode !== mode) document.querySelector(`#tabs button[data-t="${st.mode}"]`).click();
+  // واجهة القسمين
+  $("#areaWork").hidden = !PTS.length; $("#colBox").hidden = !RAW; $("#ptsInfo").textContent = PTS.length ? `${ptsName}: ${PTS.length} نقطة` : "ملف النقاط من جهاز الـ GPS (CSV أو TXT)، أو ملف أوتوكاد DXF / DWG فيه نقاط الرصد.";
+  solve(); updArea(); fitUpd(); draw();
+  toast(HIST.length ? "↩️ رجعت خطوة" : "↩️ رجعت للبداية");
+}
+$("#tUndo").onclick = undo;
+$("#tOpen").onclick = () => {
+  const opts = mode === "area" ? [["fPts", "📍 ملف نقاط رصد جديد"]] : [["fA", "📂 ملف أساسي جديد"], ["fB", "📂 ملف ثاني (بلوك) جديد"]];
+  if (opts.length === 1) { $("#" + opts[0][0]).click(); return; }
+  $("#openOpts").innerHTML = opts.map(([id, t]) => `<button class="b g" data-f="${id}">${t}</button>`).join("");
+  $("#openOpts").querySelectorAll("button").forEach(b => b.onclick = () => { $("#openSh").hidden = true; $("#" + b.dataset.f).click(); });
+  $("#openSh").hidden = false;
+};
+$("#openX").onclick = () => $("#openSh").hidden = true;
+window.__back = () => { if (!$("#openSh").hidden) { $("#openSh").hidden = true; return 1; } return 0; };
+
 /* =================== 1) مساحة من نقاط الرصد =================== */
-let PTS = [], RAW = null, shape = [], closed = false, shapes = [];
+let PTS = [], RAW = null, ptsName = "", shape = [], closed = false, shapes = [];
 const ptsBB = () => { if (!PTS.length) return null; const xs = PTS.map(p => p.x), ys = PTS.map(p => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
 $("#fPts").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { await loadPts(f); } catch (err) { toast("تعذّر قراءة الملف: " + (err.message || err), 3500); } busy(""); };
 async function loadPts(f) {
   busy("…جاري قراءة النقاط");
+  const before = snapState();
   const isCad = /\.(dxf|dwg)$/i.test(f.name);
   if (isCad) {
     const doc = await readCad(f); RAW = null;
@@ -215,7 +242,8 @@ async function loadPts(f) {
     pts.forEach((p, i) => { let best = null, bd = Infinity; texts.forEach(t => { const d = Math.hypot(t.p[0] - p.x, t.p[1] - p.y); if (d < bd && d < Math.max(3, t.h * 4)) { bd = d; best = t; } }); p.n = best ? best.s.trim() : String(i + 1); });
     PTS = dedupe(pts); $("#colBox").hidden = true;
   } else { RAW = decode(new Uint8Array(await f.arrayBuffer())); parseText(); $("#colBox").hidden = false; }
-  if (!PTS.length) throw new Error("ما لقيت نقاط بالملف");
+  if (!PTS.length) { ({ PTS, RAW } = before); throw new Error("ما لقيت نقاط بالملف"); }
+  HIST.push(before); ptsName = f.name;
   shape = []; closed = false; shapes = [];
   $("#ptsInfo").textContent = `${f.name}: ${PTS.length} نقطة`; $("#areaWork").hidden = false; updArea(); fitTo(ptsBB());
 }
@@ -233,27 +261,28 @@ function parseText() {
   });
   PTS = out; shape = []; closed = false; updArea(); fitTo(ptsBB());
 }
-$("#cols").onchange = () => { if (RAW) parseText(); };
+$("#cols").addEventListener("focus", () => push()); $("#cols").onchange = () => { if (RAW) parseText(); };
 function polyArea(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a.x * b.y - b.x * a.y; } return s / 2; }
 function tapArea(sx, sy) {
   if (!PTS.length) return; const d = window.devicePixelRatio || 1;
   let best = -1, bd = 28 * d; PTS.forEach((p, i) => { const s = W2S(p.x, p.y), q = Math.hypot(s[0] - sx, s[1] - sy); if (q < bd) { bd = q; best = i; } });
   if (best < 0) return;
   if (closed) { toast("الشكل مسكّر. اكبس «شكل جديد» أو «تراجع»."); return; }
+  if (shape[shape.length - 1] === best) return;
+  push();
   if (shape.length >= 3 && best === shape[0]) { closed = true; toast("✓ تسكّر الشكل"); }
-  else if (shape[shape.length - 1] === best) return;
   else shape.push(best);
   updArea(); draw();
 }
-$("#aUndo").onclick = () => { if (closed) closed = false; else shape.pop(); updArea(); draw(); };
-$("#aClose").onclick = () => { if (shape.length >= 3) { closed = true; updArea(); draw(); } else toast("بدك 3 نقاط على الأقل"); };
-$("#aClear").onclick = () => { shape = []; closed = false; updArea(); draw(); };
-$("#aNew").onclick = () => { if (shape.length >= 3) { shapes.push({ idx: shape.slice() }); } shape = []; closed = false; updArea(); draw(); };
+$("#aUndo").onclick = undo;
+$("#aClose").onclick = () => { if (shape.length >= 3 && !closed) { push(); closed = true; updArea(); draw(); } else toast("بدك 3 نقاط على الأقل"); };
+$("#aClear").onclick = () => { if (!shape.length) return; push(); shape = []; closed = false; updArea(); draw(); };
+$("#aNew").onclick = () => { if (!shape.length) return; push(); if (shape.length >= 3) { shapes.push({ idx: shape.slice() }); } shape = []; closed = false; updArea(); draw(); };
 $("#seqGo").onclick = () => {
   const ns = $("#seqIn").value.split(/[\s,\-–>_/]+/).filter(Boolean), idx = [];
   for (const n of ns) { const i = PTS.findIndex(p => p.n === n); if (i < 0) return toast("ما لقيت نقطة رقم " + n, 3000); idx.push(i); }
   if (idx.length > 3 && idx[0] === idx[idx.length - 1]) idx.pop();
-  shape = idx; closed = idx.length >= 3; updArea(); draw();
+  push(); shape = idx; closed = idx.length >= 3; updArea(); draw();
 };
 function shapeInfo(idx) {
   const p = idx.map(i => PTS[i]), a = Math.abs(polyArea(p)); let per = 0; const sides = [];
@@ -303,7 +332,7 @@ $("#aDxf").onclick = async () => {
 let FA = null, FB = null, picks = [], show = "all", T = null;   // picks: [A1, B1, A2, B2]
 const STEPS = [["A", "النقطة 1 على الملف الأساسي"], ["B", "نفس النقطة 1 على الملف الثاني"], ["A", "النقطة 2 على الملف الأساسي"], ["B", "نفس النقطة 2 على الملف الثاني"]];
 async function loadFit(f, which) {
-  try { const doc = await readCad(f); doc.bb = entsBB(doc.ents); if (which === "A") FA = doc; else FB = doc; }
+  try { const doc = await readCad(f); doc.bb = entsBB(doc.ents); push(); if (which === "A") FA = doc; else FB = doc; }
   catch (e) { toast("تعذّر قراءة الملف: " + (e.message || e), 3500); }
   busy(""); picks = []; T = null; fitUpd(); fitFitView();
 }
@@ -336,7 +365,7 @@ function solve() {
   const tx = a1[0] - (c * b1[0] - sn * b1[1]), ty = a1[1] - (sn * b1[0] + c * b1[1]);
   T = p => [c * p[0] - sn * p[1] + tx, sn * p[0] + c * p[1] + ty]; T.s = s; T.rot = th * 180 / Math.PI; T.tx = tx; T.ty = ty;
 }
-$("#keepScale").onchange = () => { solve(); fitUpd(); };
+$("#keepScale").addEventListener("pointerdown", () => push()); $("#keepScale").onchange = () => { solve(); fitUpd(); };
 function nearestSnap(doc, sx, sy, X) {
   const d = window.devicePixelRatio || 1, R = 30 * d; let best = null, bd = R;
   const w0 = S2W(sx - R, sy + R), w1 = S2W(sx + R, sy - R);
@@ -346,11 +375,11 @@ function nearestSnap(doc, sx, sy, X) {
 }
 function tapFit(sx, sy) {
   if (!FA || !FB) return; const s = curStep(); if (!s) { toast("خلصت النقاط. اكبس «اختار النقاط من جديد» لتعيد."); return; }
-  const doc = s[0] === "A" ? FA : FB; picks.push(nearestSnap(doc, sx, sy));
+  const doc = s[0] === "A" ? FA : FB; push(); picks.push(nearestSnap(doc, sx, sy));
   if (picks.length === 4) { solve(); if (T) { toast("✓ تركّب الملف الثاني"); show = "all"; $("#fShow").textContent = "👁️ عرض: الكل"; } }
   fitUpd(); if (curStep() && curStep()[0] !== s[0]) fitFitView(); else if (T) fitFitView();
 }
-$("#fRestart").onclick = () => { picks = []; T = null; fitUpd(); fitFitView(); };
+$("#fRestart").onclick = () => { if (!picks.length) return; push(); picks = []; T = null; fitUpd(); fitFitView(); };
 $("#fShow").onclick = () => { show = show === "all" ? "A" : show === "A" ? "B" : "all"; $("#fShow").textContent = "👁️ عرض: " + ({ all: "الكل", A: "الأساسي بس", B: "الثاني بس" })[show]; draw(); };
 function paintFit() {
   const d = window.devicePixelRatio || 1, s = curStep();

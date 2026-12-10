@@ -90,10 +90,14 @@
     }
     if (cur.length > 1) out.push(cur); return out;
   }
+  const CC = {};   // نفس القطعة: الكنتور بينجاب مرة وحدة للفلسطيني والـ ITM
   async function contours(P, step, margin) {
     const all = P.geom.rings.flat(), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
     const b = [Math.min(...xs) - margin, Math.min(...ys) - margin, Math.max(...xs) + margin, Math.max(...ys) + margin];
-    const u = REST + "ContourLines_02/MapServer/" + (step === 5 ? 1 : 0) + "/query?" + new URLSearchParams({ geometry: b.join(","), geometryType: "esriGeometryEnvelope", inSR: 28191, spatialRel: "esriSpatialRelIntersects", outFields: "ELEVATION", returnGeometry: "true", outSR: 28191, f: "json" });
+    const u = REST + "ContourLines_02/MapServer/" + (step === 5 ? 1 : 0) + "/query?" + new URLSearchParams({ geometry: b.join(","), geometryType: "esriGeometryEnvelope", inSR: 28191, spatialRel: "esriSpatialRelIntersects", outFields: "ELEVATION", returnGeometry: "true", outSR: 28191, f: "json",
+      // خطوط الكنتور عند جيومولج طويلة جداً (كل خط آلاف النقاط)، فبنطلبها مضغوطة (دقة 10 سم) — الحجم بيصير ربع
+      quantizationParameters: JSON.stringify({ mode: "view", originPosition: "upperLeft", tolerance: 0.1, extent: { xmin: b[0], ymin: b[1], xmax: b[2], ymax: b[3], spatialReference: { wkid: 28191 } } }) });
+    const key = u; if (CC[key]) return CC[key];
     const offId = step === 5 ? "c5" : "c1";
     const offline = async () => {   // من النسخة المحفوظة على الهاتف
       if (!window.GeoOff || !(await GeoOff.has(offId))) return null;
@@ -103,17 +107,18 @@
     if (typeof st !== "undefined" && st.off) { const r = await offline(); if (r) return r; throw new Error("الكنتور مش منزّل على الهاتف"); }
     let j;
     try {
-      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 40000);
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 180000);   // جيومولج بياخد نص دقيقة تقريباً ليجهّز الكنتور
       j = await fetch(u, { signal: ac.signal }).then(r => r.json()).finally(() => clearTimeout(t));
       if (j.error) throw new Error(j.error.message || "خطأ من الخادم");
     } catch (e) { const r = await offline(); if (r) return r; throw e; }
-    return (j.features || []).map(f => ({ z: parseFloat(String(f.attributes.ELEVATION).replace(/[^\d.\-]/g, "")), paths: (f.geometry.paths || []).flatMap(pt => clip(pt, b)) })).filter(c => isFinite(c.z) && c.paths.length);
+    const T = j.transform, dq = T ? (pt => { let x = 0, y = 0; return pt.map((q, i) => { if (i) { x += q[0]; y += q[1]; } else { x = q[0]; y = q[1]; } return [T.translate[0] + x * T.scale[0], T.translate[1] - y * T.scale[1]]; }); }) : (pt => pt);
+    return CC[key] = (j.features || []).map(f => ({ z: parseFloat(String(f.attributes.ELEVATION).replace(/[^\d.\-]/g, "")), paths: (f.geometry.paths || []).flatMap(pt => clip(dq(pt), b)) })).filter(c => isFinite(c.z) && c.paths.length);
   }
   window.exportDXF = async function (sys, btn) {
     const P0 = typeof curParcel !== "undefined" ? curParcel : null; if (!P0 || !P0.geom) return;
     const ck = document.getElementById("dxfCont"), step = ck && ck.checked ? +(document.getElementById("dxfStep") || {}).value || 1 : 0;
     let cont = null;
-    if (step) { const old = btn ? btn.textContent : ""; if (btn) { btn.disabled = true; btn.textContent = "…جاري جلب الكنتور"; }
+    if (step) { const old = btn ? btn.textContent : ""; if (btn) { btn.disabled = true; btn.textContent = "…جاري جلب الكنتور (حوالي دقيقة)"; }
       try { cont = await contours(P0, step, +(document.getElementById("dxfMar") || {}).value || 30); }
       catch (e) { alert("تعذّر جلب الكنتور من جيومولج (" + (e.message || e) + "). رح يتصدّر الملف بدون كنتور."); }
       finally { if (btn) { btn.disabled = false; btn.textContent = old; } } }

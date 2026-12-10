@@ -40,10 +40,15 @@ select,input[type=text]{border:1.5px solid #e2cf98;border-radius:10px;padding:7p
 .step.ok{color:#1e6b4a}
 .step i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#0c3b26;color:#fff;font-size:12px;flex:none}
 .step.ok i{background:#1e6b4a}
-#toast{position:fixed;left:50%;top:calc(124px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;background:#0c3b26;color:#fff6d6;border:1px solid #c99a2e;border-radius:12px;padding:7px 14px;font-weight:700;font-size:13.5px;max-width:86vw;text-align:center}
+#toast{position:fixed;left:50%;top:calc(196px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;background:#0c3b26;color:#fff6d6;border:1px solid #c99a2e;border-radius:12px;padding:7px 14px;font-weight:700;font-size:13.5px;max-width:86vw;text-align:center}
 #busy{position:fixed;inset:0;z-index:95;background:rgba(5,25,15,.5);display:grid;place-items:center;color:#fff6d6;font-weight:700}
 #busy div{background:#0c3b26;border:1.5px solid #e6c35f;border-radius:16px;padding:14px 22px}
-.hint{position:fixed;z-index:14;left:60px;right:8px;top:calc(122px + env(safe-area-inset-top,0px));color:#e8e1c8;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none}
+.hint{position:fixed;z-index:14;left:60px;right:8px;}
+.hint.pill{left:60px;right:8px;border-radius:14px;padding:7px 12px;text-shadow:none;color:#1b1b1b;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.hint.pA{background:#ffe66b}.hint.pB{background:#7beaea}.hint.pOk{background:#9fe3b5}
+#candBar{position:fixed;z-index:35;left:8px;right:8px;display:flex;gap:6px}
+#candBar .b{padding:12px 6px;font-size:15px}
+.hint{top:calc(122px + env(safe-area-inset-top,0px));color:#e8e1c8;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none}
 </style>
 </head>
 <body>
@@ -51,6 +56,7 @@ select,input[type=text]{border:1.5px solid #e2cf98;border-radius:10px;padding:7p
 <div id="tabs"><button data-t="area" class="on">📏 مساحة من نقاط الرصد</button><button data-t="fit">🧩 تركيب ملف على ملف</button></div>
 <canvas id="cv"></canvas>
 <div class="hint" id="hint"></div>
+<div id="candBar" hidden><button class="b" id="candOk">✔️ ثبّت النقطة</button><button class="b r" id="candNo" style="flex:none;min-width:80px">✕</button></div>
 <div class="tb"><button id="tOpen" title="افتح ملف جديد">📂</button><button id="tUndo" title="تراجع">↩️</button><button id="zIn">＋</button><button id="zOut">－</button><button id="zAll" title="عرض الكل">⛶</button></div>
 
 <div id="panel"><div class="grab" id="grab"></div><div class="body">
@@ -211,7 +217,7 @@ function undo() {
   if (st.mode !== mode) document.querySelector(`#tabs button[data-t="${st.mode}"]`).click();
   // واجهة القسمين
   $("#areaWork").hidden = !PTS.length; $("#colBox").hidden = !RAW; $("#ptsInfo").textContent = PTS.length ? `${ptsName}: ${PTS.length} نقطة` : "ملف النقاط من جهاز الـ GPS (CSV أو TXT)، أو ملف أوتوكاد DXF / DWG فيه نقاط الرصد.";
-  solve(); updArea(); fitUpd(); draw();
+  cand = null; candUpd(); solve(); updArea(); fitUpd(); fitFitView();
   toast(HIST.length ? "↩️ رجعت خطوة" : "↩️ رجعت للبداية");
 }
 $("#tUndo").onclick = undo;
@@ -300,7 +306,12 @@ function updArea() {
   $("#shapes").innerHTML = shapes.length ? `<div class="res"><b>الأشكال المحفوظة:</b>${shapes.map((s, i) => { const I = shapeInfo(s.idx); return `<div>${i + 1}) ${esc(I.seq)} = <b>${fmt(I.a)} م²</b></div>`; }).join("")}<div>المجموع: <b>${fmt(shapes.reduce((t, s) => t + shapeInfo(s.idx).a, 0))} م²</b></div></div>` : "";
   hintUpd();
 }
-function hintUpd() { $("#hint").textContent = mode === "area" ? (PTS.length ? (closed ? "✓ الشكل مسكّر" : "اضغط على نقاط الرصد بالترتيب") : "") : fitHint(); }
+function hintUpd() {
+  const h = $("#hint"); h.className = "hint";
+  if (mode === "area") { h.textContent = PTS.length ? (closed ? "✓ الشكل مسكّر" : "اضغط على نقاط الرصد بالترتيب") : ""; return; }
+  h.textContent = fitHint(); if (!h.textContent) return;
+  const s = curStep(); h.classList.add("pill", !s ? "pOk" : s[0] === "A" ? "pA" : "pB");
+}
 function paintArea() {
   const d = window.devicePixelRatio || 1;
   const drawShape = (idx, cl, col, fill) => { if (idx.length < 2) return; ctx.beginPath(); idx.forEach((i, k) => { const s = W2S(PTS[i].x, PTS[i].y); k ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); if (cl) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); } ctx.strokeStyle = col; ctx.lineWidth = 2.5 * d; ctx.stroke(); };
@@ -329,17 +340,18 @@ $("#aDxf").onclick = async () => {
 };
 
 /* =================== 2) تركيب ملف على ملف بنقطتين =================== */
-let FA = null, FB = null, picks = [], show = "all", T = null;   // picks: [A1, B1, A2, B2]
+let FA = null, FB = null, picks = [], show = "all", T = null, cand = null;   // picks: [A1, B1, A2, B2]
 const STEPS = [["A", "النقطة 1 على الملف الأساسي"], ["B", "نفس النقطة 1 على الملف الثاني"], ["A", "النقطة 2 على الملف الأساسي"], ["B", "نفس النقطة 2 على الملف الثاني"]];
 async function loadFit(f, which) {
   try { const doc = await readCad(f); doc.bb = entsBB(doc.ents); push(); if (which === "A") FA = doc; else FB = doc; }
   catch (e) { toast("تعذّر قراءة الملف: " + (e.message || e), 3500); }
-  busy(""); picks = []; T = null; fitUpd(); fitFitView();
+  busy(""); picks = []; T = null; cand = null; candUpd(); fitUpd(); fitFitView();
 }
 $("#fA").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) { busy("…جاري قراءة الملف"); loadFit(f, "A"); } };
 $("#fB").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) { busy("…جاري قراءة الملف"); loadFit(f, "B"); } };
 const curStep = () => picks.length < 4 ? STEPS[picks.length] : null;
-function fitHint() { if (!FA || !FB) return ""; const s = curStep(); return s ? "👆 " + s[1] : "✓ تركّب الملف الثاني على الأساسي"; }
+function fitHint() { if (!FA || !FB) return ""; const s = curStep(); if (!s) return "✓ تركّب الملف الثاني على الأساسي";
+  return `الخطوة ${picks.length + 1} من 4 · ${s[0] === "A" ? "🟨 الملف الأساسي" : "🟦 الملف الثاني"}: ` + (cand ? "تأكد من النقطة واكبس «ثبّت»، أو اضغط مكان ثاني" : "اضغط على " + (picks.length < 2 ? "النقطة 1" : "النقطة 2") + " (بتلقط لحالها على أقرب زاوية)"); }
 function fitFitView() {
   const s = curStep();
   if (!T && s && s[0] === "B" && FB) return fitTo(FB.bb);
@@ -375,17 +387,32 @@ function nearestSnap(doc, sx, sy, X) {
 }
 function tapFit(sx, sy) {
   if (!FA || !FB) return; const s = curStep(); if (!s) { toast("خلصت النقاط. اكبس «اختار النقاط من جديد» لتعيد."); return; }
-  const doc = s[0] === "A" ? FA : FB; push(); picks.push(nearestSnap(doc, sx, sy));
-  if (picks.length === 4) { solve(); if (T) { toast("✓ تركّب الملف الثاني"); show = "all"; $("#fShow").textContent = "👁️ عرض: الكل"; } }
-  fitUpd(); if (curStep() && curStep()[0] !== s[0]) fitFitView(); else if (T) fitFitView();
+  const doc = s[0] === "A" ? FA : FB; cand = nearestSnap(doc, sx, sy); candUpd(); hintUpd(); draw();
 }
-$("#fRestart").onclick = () => { if (!picks.length) return; push(); picks = []; T = null; fitUpd(); fitFitView(); };
+function candUpd() { const b = $("#candBar"); b.hidden = !cand; if (cand) b.style.bottom = ($("#panel").offsetHeight + 8) + "px"; }
+$("#candNo").onclick = () => { cand = null; candUpd(); hintUpd(); draw(); };
+$("#candOk").onclick = () => {
+  if (!cand) return; const s = curStep(); push(); picks.push(cand); cand = null; candUpd();
+  if (picks.length === 4) { solve(); if (T) { toast("✓ تركّب الملف الثاني على الأساسي"); show = "all"; $("#fShow").textContent = "👁️ عرض: الكل"; } }
+  fitUpd(); if (curStep() && curStep()[0] !== s[0]) { fitFitView(); toast(curStep()[0] === "A" ? "🟨 هلأ على الملف الأساسي" : "🟦 هلأ على الملف الثاني", 1600); } else if (T) fitFitView();
+};
+$("#fRestart").onclick = () => { cand = null; candUpd(); if (!picks.length) return; push(); picks = []; T = null; fitUpd(); fitFitView(); };
 $("#fShow").onclick = () => { show = show === "all" ? "A" : show === "A" ? "B" : "all"; $("#fShow").textContent = "👁️ عرض: " + ({ all: "الكل", A: "الأساسي بس", B: "الثاني بس" })[show]; draw(); };
 function paintFit() {
   const d = window.devicePixelRatio || 1, s = curStep();
-  const showA = FA && (T ? show !== "B" : !s || s[0] === "A" || show === "all"), showB = FB && (T ? show !== "A" : !s || s[0] === "B");
-  if (showA) drawEnts(FA, null, null, T || (s && s[0] === "A") ? 1 : .5);
-  if (showB) drawEnts(FB, T || null, T ? "#33e6e6" : null, T || (s && s[0] === "B") ? 1 : .5);
+  // وقت الاختيار: بس الملف المطلوب ظاهر (بدون تداخل)
+  const showA = FA && (T ? show !== "B" : (s ? s[0] === "A" : true)), showB = FB && (T ? show !== "A" : (s ? s[0] === "B" : true));
+  if (showA) drawEnts(FA, null, T ? null : null, 1);
+  if (showB) drawEnts(FB, T || null, T ? "#33e6e6" : null, 1);
+  if (s && !T && FA && FB) {   // نقاط الالتقاط (زوايا ونهايات) لما نكون مكبّرين
+    const doc = s[0] === "A" ? FA : FB, w0 = S2W(0, cv.height), w1 = S2W(cv.width, 0); let n = 0; ctx.fillStyle = s[0] === "A" ? "rgba(255,230,107,.9)" : "rgba(123,234,234,.9)";
+    for (const e of doc.ents) { const b = bbox(e); if (b[0] > w1[0] || b[2] < w0[0] || b[1] > w1[1] || b[3] < w0[1]) continue;
+      for (const q of snaps(e)) { if (q[2] !== "e" && q[2] !== "n") continue; const sp = W2S(q[0], q[1]); if (sp[0] < 0 || sp[1] < 0 || sp[0] > cv.width || sp[1] > cv.height) continue; if (++n > 1500) break; ctx.fillRect(sp[0] - 2 * d, sp[1] - 2 * d, 4 * d, 4 * d); }
+      if (n > 1500) break; }
+  }
+  if (cand) { const sp = W2S(cand[0], cand[1]), col = s && s[0] === "A" ? "#ffe66b" : "#7beaea";
+    ctx.strokeStyle = col; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.moveTo(sp[0] - 26 * d, sp[1]); ctx.lineTo(sp[0] + 26 * d, sp[1]); ctx.moveTo(sp[0], sp[1] - 26 * d); ctx.lineTo(sp[0], sp[1] + 26 * d); ctx.stroke();
+    ctx.lineWidth = 3 * d; ctx.beginPath(); ctx.arc(sp[0], sp[1], 14 * d, 0, 7); ctx.stroke(); }
   picks.forEach((p, i) => { const onB = i % 2 === 1; if (onB && !showB) return; if (!onB && !showA) return; const q = onB && T ? T(p) : p, sp = W2S(q[0], q[1]);
     ctx.strokeStyle = onB ? "#33e6e6" : "#ffee33"; ctx.lineWidth = 2.5 * d; ctx.beginPath(); ctx.arc(sp[0], sp[1], 9 * d, 0, 7); ctx.stroke(); ctx.fillStyle = ctx.strokeStyle; ctx.font = `bold ${13 * d}px sans-serif`; ctx.fillText(String((i >> 1) + 1), sp[0] + 11 * d, sp[1] - 9 * d); });
 }

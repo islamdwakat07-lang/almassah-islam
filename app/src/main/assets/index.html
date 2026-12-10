@@ -1375,7 +1375,7 @@ async function drawLocation(f){
     try {
       const dl = JSON.stringify([{id: 0, source: {type: "mapLayer", mapLayerId: 0}, drawingInfo: {renderer: {type: "simple",
         symbol: {type: "esriSFS", style: "esriSFSNull", outline: {type: "esriSLS", style: "esriSLSDash", color: [255, 214, 0, 255], width: 3.5}}}}}]);
-      const base = `${GEO}/${ABC_SVC}/MapServer/export?bbox=${bbox}&bboxSR=28191&imageSR=28191&size=${W},${H}&format=png32&transparent=true&f=image`;
+      const base = `${GEO}/${ABC_SVC}/MapServer/export?bbox=${bbox}&bboxSR=28191&imageSR=28191&size=${W},${H}&format=png32&transparent=true&f=image${(window.geoTokenNow && geoTokenNow()) ? "&token=" + encodeURIComponent(geoTokenNow()) : ""}`;
       let ov = null;
       for (const u of [`${base}&dynamicLayers=${encodeURIComponent(dl)}`, `${base}&layers=show:0`]){
         try {

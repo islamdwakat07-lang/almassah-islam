@@ -41,4 +41,38 @@
     return pending;
   };
   window.geoTokenNow = () => { const c = read(); return c && c.t || ""; };
+
+  /* جيومولج صار يطلب المفتاح لكل الخدمات (الكنتور، الأحواض، الصور الجوية كلها…).
+     هون بنضيف المفتاح الحالي تلقائياً لأي طلب لخوادم جيومولج: fetch وصور الخرائط والبلاطات،
+     وبنبدّل أي مفتاح قديم مكتوب بالرابط بالمفتاح الجديد. */
+  const GM = /^https:\/\/(orthophotos|sql)\.geomolg\.ps\/adaptor\/rest\/services\//i;
+  function withTk(url, t) {
+    if (typeof url !== "string" || !GM.test(url) || !t) return url;
+    if (/[?&]token=/.test(url)) return url.replace(/([?&]token=)[^&#]*/, "$1" + encodeURIComponent(t));
+    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "token=" + encodeURIComponent(t);
+  }
+  window.geoWithToken = u => withTk(u, window.geoTokenNow());
+  const of = window.fetch;
+  if (of && !of.__gm) {
+    const f = async function (input, init) {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      if (GM.test(url) && url.indexOf("/rest/services/Parcels_All_PLA/MapServer?f=json&token=") < 0) {
+        let t = window.geoTokenNow(); if (!t) { try { t = await Promise.race([window.geoToken(), new Promise(r => setTimeout(() => r(""), 8000))]); } catch (e) {} }
+        if (t) input = withTk(url, t);
+      }
+      return of.call(this, input, init);
+    };
+    f.__gm = 1; window.fetch = f;
+  }
+  try {
+    const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    if (d && d.set && !d.set.__gm) {
+      const set = function (v) { d.set.call(this, withTk(String(v), window.geoTokenNow())); }; set.__gm = 1;
+      Object.defineProperty(HTMLImageElement.prototype, "src", { get: d.get, set, configurable: true, enumerable: d.enumerable });
+    }
+    const sa = Element.prototype.setAttribute;
+    if (!sa.__gm) { const f2 = function (n, v) { if (this instanceof HTMLImageElement && String(n).toLowerCase() === "src") v = withTk(String(v), window.geoTokenNow()); return sa.call(this, n, v); }; f2.__gm = 1; Element.prototype.setAttribute = f2; }
+  } catch (e) {}
+  /* جهّز المفتاح من أول ما تفتح الصفحة، وجدّده كل كم دقيقة */
+  try { window.geoToken(); setInterval(() => { try { window.geoToken(); } catch (e) {} }, 6 * 60e3); } catch (e) {}
 })();

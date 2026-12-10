@@ -127,7 +127,7 @@ async function exportPDF(opts) {
     const area = rings.reduce((t, r) => t + Math.abs(ringArea(r)), 0), per = cr.reduce((t, p) => t + p.reduce((u, a, i) => { const b = p[(i + 1) % p.length]; return u + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0), 0);
     const cxg = (bx0 + bx1) / 2, cyg = (by0 + by1) / 2, itm = proj4("EPSG:28191", "EPSG:2039", [cxg, cyg]);
     const srcArea = A.Shape_Area || A.SHAPE_Area;
-    const base = BASES.find(b => b.id === st.base && b.svc) || BASES.find(b => b.id === "2022");
+    const base = BASES.find(b => b.id === st.base && b.svc) || BASES.find(b => b.svc);
     if (btn) btn.textContent = "…جاري تحليل القطعة";
     let an = null; try { an = await analyzeParcel(P.geom); } catch (e) { an = null; }
     if (btn) btn.textContent = "…جاري تجهيز المخطط";

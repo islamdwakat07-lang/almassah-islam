@@ -174,16 +174,25 @@ const crs = new L.Proj.CRS("EPSG:28191", PG, { origin: [-4839400, 6616800], reso
 const toLL = (x, y) => crs.unproject(L.point(x, y));
 const toXY = ll => { const p = crs.project(ll); return [p.x, p.y]; };
 
-const BASES = [
-  { id: "2025", name: "صورة 2025 (15 سم)", svc: "Orthophotos_WB_2025_15cm_tif_PG1923", tk: 1, maxZ: 12 },
-  { id: "2024", name: "صورة 2024 (15 سم)", svc: "Orthophotos_WB_2024_15cm_tif_PG1923", tk: 1, maxZ: 12 },
-  { id: "2022", name: "صورة 2022 (15 سم)", svc: "Orthophotos_WB_2022_15cm_tif_PG1923_05", maxZ: 13 },
-  { id: "2021", name: "صورة 2021 (15 سم)", svc: "Orthophotos_WB_2021_15cm_tif_PG1923", maxZ: 13 },
-  { id: "2019", name: "صورة 2019 (25 سم)", svc: "Orthophotos_WB_2019_Aerial_25cm_jpg_PG1923", maxZ: 12 },
-  { id: "2015", name: "صورة 2015 (25 سم)", svc: "Orthophotos_WB_2015_Aerial_25cm_jpg_PG1923", maxZ: 12 },
-  { id: "esri", name: "صورة Esri العالمية (احتياطية)", esri: 1 },
-  { id: "none", name: "بدون صورة جوية" }
-];
+/* كل الصور الجوية للضفة على جيومولج (الأحدث أولاً). القائمة بتتحدث لحالها من جيومولج، فأي سنة جديدة (2026…) بتظهر وبتنفتح أول. */
+const WB_SVCS = ["Orthophotos_WB_2025_15cm_tif_PG1923:12", "Orthophotos_WB_2024_15cm_tif_PG1923:13", "Orthophotos_WB_2023_15cm_jp2_PG1923_jp2:13",
+  "Orthophotos_WB_2022_15cm_tif_PG1923_05:13", "Orthophotos_WB_2021_15cm_tif_PG1923:13", "Orthophotos_WB_2020_25cm_jpg_PG1923:13", "Orthophotos_WB_2019_Aerial_25cm_jpg_PG1923:13",
+  "Orthophotos_WB_2018_Aerial_10cm_jpg_PG1923:13", "Orthophotos_WB_2016_Aerial_10cm_jpg_PG1923:13", "Orthophotos_WB_2015_Aerial_25cm_jpg_PG1923:12", "Orthophotos_WB_2014_Aerial_25cm_jpg_PG1923:12",
+  "Orthophotos_WB_2013_Aerial_50cm_jpg_PG1923:12", "Orthophotos_WB_2012_Aerial_50cm_jpg_PG1923:12", "Orthophotos_WB_2011_Aerial_50cm_jpg_PG1923:12", "Orthophotos_WB_2010_Aerial_50cm_jpg_PG1923:12",
+  "Orthophotos_WB_2009_Aerial_50cm_jpg_PG1923:12", "Orthophotos_WB_2008_Aerial_50cm_jpg_PG1923:12", "Orthophotos_WB_2006_Aerial_50cm_jpg_PG1923:12", "Orthophotos_WB_2005_Aerial_75cm_jpg_PG1923:12",
+  "Orthophotos_WB_2004_Aerial_100cm_jpg_PG1923:12", "Orthophotos_WB_2003_Aerial_100cm_jpg_PG1923:12", "Orthophotos_WB_2002_Aerial_80cm_jpg_PG1923:12", "Orthophotos_WB_2001_Aerial_100cm_jpg_PG1923:12",
+  "Orthophotos_WB_2000_Aerial_80cm_jpg_PG1923:12", "Orthophotos_WB_1999_Aerial_125cm_jpg_PG1923:12", "Orthophotos_WB_1997_Aerial_125cm_jpg_PG1923:12"];
+function baseOf(svc, maxZ) {
+  const y = (svc.match(/_WB_(\d{4})/) || [])[1], cm = (svc.match(/_(\d+)cm/) || [])[1];
+  return { id: y, name: `صورة ${y}` + (cm ? ` (${cm} سم)` : ""), svc, tk: 1, maxZ: maxZ || 12, year: +y };
+}
+function mkBases(list) {
+  const seen = new Set(), out = [];
+  list.map(x => baseOf(...x.split(":").map((v, i) => i ? +v : v))).filter(b => b.id).sort((a, b) => b.year - a.year).forEach(b => { if (!seen.has(b.id)) { seen.add(b.id); out.push(b); } });
+  return out.concat([{ id: "esri", name: "صورة Esri العالمية (احتياطية)", esri: 1 }, { id: "none", name: "بدون صورة جوية" }]);
+}
+let WB_LIST = WB_SVCS; try { const c = JSON.parse(localStorage.getItem("geomolg-bases") || "null"); if (Array.isArray(c) && c.length >= 10) WB_LIST = c; } catch (e) {}
+let BASES = mkBases(WB_LIST);
 // curated overlay layers (service, sub-layer ids, colour for the swatch)
 const LAYERS = [
   { id: "blkR", name: "أحواض التسوية", svc: "Blocks_02", ids: [0], c: "#1e5bd8", on: false },
@@ -205,7 +214,8 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"
 let st = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 st.on = Object.fromEntries(LAYERS.map(l => [l.id, l.on]));   // every opening starts with the default layers
-st.base = st.base || "2025";
+st.base = BASES[0].id;   // كل مرة بتفتح: أحدث صورة متوفرة
+let basePicked = false;
 
 /* ---------- map ---------- */
 const map = L.map("map", { crs, zoomControl: true, attributionControl: true, zoomSnap: 1, maxZoom: 13, minZoom: 1, tap: true });
@@ -280,8 +290,29 @@ function applyLayers() {
 }
 
 /* ---------- layers sheet ---------- */
-$("#base").innerHTML = BASES.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
-$("#base").value = st.base; $("#base").addEventListener("change", e => setBase(e.target.value));
+function fillBases() { $("#base").innerHTML = BASES.map((b, i) => `<option value="${b.id}">${b.name}${i === 0 && b.svc ? " – الأحدث" : ""}</option>`).join(""); $("#base").value = st.base; }
+fillBases(); $("#base").addEventListener("change", e => { basePicked = true; setBase(e.target.value); });
+/* اسأل جيومولج عن كل الصور الموجودة، وإذا في سنة أحدث (2026…) ضيفها وافتحها */
+(async function refreshBases() {
+  try {
+    const t = (window.geoToken && await geoToken()) || TK;
+    const r = await fetch(REST + "?f=json&token=" + encodeURIComponent(t)).then(r => r.json());
+    const names = (r.services || []).map(x => x.name).filter(n => /^Orthophotos?_WB_\d{4}_/.test(n));
+    if (names.length < 10) return;
+    const known = Object.fromEntries(WB_LIST.map(x => x.split(":")));
+    const list = [];
+    for (const n of names) {
+      if (known[n]) { list.push(n + ":" + known[n]); continue; }
+      try { const d = await fetch(REST + n + "/MapServer?f=json&token=" + encodeURIComponent(t)).then(r => r.json());
+        if (d.singleFusedMapCache && d.tileInfo && d.tileInfo.lods) list.push(n + ":" + Math.min(13, d.tileInfo.lods.length - 1)); } catch (e) {}
+    }
+    if (list.length < 10) return;
+    WB_LIST = list; try { localStorage.setItem("geomolg-bases", JSON.stringify(list)); } catch (e) {}
+    const newest = BASES[0].id; BASES = mkBases(list);
+    if (!basePicked && BASES[0].id !== newest && BASES[0].svc) setBase(BASES[0].id);
+    fillBases();
+  } catch (e) {}
+})();
 st.on.dims = true;   // side lengths: on at every opening
 $("#layList").innerHTML = `<label class="lay"><input type="checkbox" data-l="dims" ${st.on.dims ? "checked" : ""}><span class="sw" style="border-color:#e11d1d;background:#fde3e1"></span><span>مسافات الأضلاع<small>أطوال أضلاع القطعة المبحوث عنها</small></span></label>` +
   LAYERS.map(l => `<label class="lay"><input type="checkbox" data-l="${l.id}" ${st.on[l.id] ? "checked" : ""}><span class="sw" style="border-color:${l.c}"></span><span>${l.name}</span></label>`).join("");

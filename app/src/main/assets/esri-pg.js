@@ -81,7 +81,9 @@
     const order = [...new Set([opts.year || "2025", "2022"])].filter(y => YEARS[y]);
     let tk = "";
     if (order.some(y => YEARS[y][2]) && window.geoToken) { try { tk = await Promise.race([geoToken(), new Promise(r => setTimeout(() => r(""), 8000))]) || ""; } catch (e) {} }
-    const tries = order.filter(y => !YEARS[y][2] || tk).map(y => gmScheme(YEARS[y][0], YEARS[y][1], YEARS[y][2] ? tk : "", "صورة جيومولج " + y)).concat(opts.noEsri ? [] : [ESRI]);
+    if (opts.svc && !tk && window.geoToken) { try { tk = await Promise.race([geoToken(), new Promise(r => setTimeout(() => r(""), 8000))]) || ""; } catch (e) {} }
+    const tries = (opts.svc ? [gmScheme(opts.svc, opts.maxZ || 12, tk, opts.svcName || "صورة جيومولج")] : []).concat(order.filter(y => !YEARS[y][2] || tk).map(y => gmScheme(YEARS[y][0], YEARS[y][1], YEARS[y][2] ? tk : "", "صورة جيومولج " + y))).concat(opts.noEsri ? [] : [ESRI]);
+    if (opts.maxTiles) tries.forEach((S, i) => tries[i] = Object.assign({}, S, { max: opts.maxTiles }));
     for (const S of tries) {
       const c = document.createElement("canvas"); c.width = W; c.height = H;
       try { const r = await drawTiles(c.getContext("2d"), W, H, bbox, sr, S); if (r.n && r.n >= r.of * 0.6) return { img: c, name: S.name }; } catch (e) {}

@@ -583,7 +583,7 @@ function fmtXY(x, y) {
 }
 function showInfo(title, groups, xy) {
   $("#infoTitle").textContent = title;
-  $("#infoBody").innerHTML = '<button class="go pdfBtn" type="button" id="pdfBtn" hidden>📄 تصدير مخطط القطعة PDF</button><div class="dxfOpt" id="dxfOpt" hidden><label><input type="checkbox" id="dxfCont"> أضف خطوط الكنتور للملف</label><select id="dxfStep"><option value="1">كل 1 م</option><option value="5">كل 5 م</option></select><select id="dxfMar"><option value="15">حول القطعة 15 م</option><option value="30" selected>حول القطعة 30 م</option><option value="60">حول القطعة 60 م</option><option value="120">حول القطعة 120 م</option></select></div><div class="dxfRow" id="dxfRow" hidden><button class="go dxfBtn" type="button" data-dxf="pg">📐 DXF فلسطيني (زي جيومولج)</button><button class="go dxfBtn" type="button" data-dxf="itm">📐 DXF إسرائيلي ITM</button></div><div id="pBox"></div>' + (xy ? `<div class="xyline">${fmtXY(xy[0], xy[1])}</div>` : "") + groups.map(g =>
+  $("#infoBody").innerHTML = '<button class="go pdfBtn" type="button" id="pdfBtn" hidden>📄 تصدير مخطط القطعة PDF</button><div class="dxfOpt" id="dxfOpt" hidden><label><input type="checkbox" id="dxfImg"> أضف الصورة الجوية مربوطة بالإحداثيات (ملف ZIP)</label><label><input type="checkbox" id="dxfCont"> أضف خطوط الكنتور للملف</label><select id="dxfStep"><option value="1">كل 1 م</option><option value="5">كل 5 م</option></select><select id="dxfMar"><option value="15">حول القطعة 15 م</option><option value="30" selected>حول القطعة 30 م</option><option value="60">حول القطعة 60 م</option><option value="120">حول القطعة 120 م</option></select></div><div class="dxfRow" id="dxfRow" hidden><button class="go dxfBtn" type="button" data-dxf="pg">📐 DXF فلسطيني (زي جيومولج)</button><button class="go dxfBtn" type="button" data-dxf="itm">📐 DXF إسرائيلي ITM</button></div><div id="pBox"></div>' + (xy ? `<div class="xyline">${fmtXY(xy[0], xy[1])}</div>` : "") + groups.map(g =>
     `<div class="res"><h4>${esc(g.title)}</h4><table>${Object.entries(g.attrs).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("") || '<tr><td colspan="2">—</td></tr>'}</table></div>`).join("") + '<div id="idMore"></div>';
   showSheet("#shInfo"); pdfBtnState();
 }
@@ -781,6 +781,7 @@ geoToken().then(useToken);
 setInterval(() => geoToken(true).then(useToken), 12 * 60e3);   // GeoMOLG keys expire after a short while
 </script>
 <script src="pdf.js"></script>
+<script src="../ifraz/lib/jszip/3.10.1/jszip.min.js"></script>
 <script src="dxf.js"></script>
 <script src="screen.js"></script>
 </body>

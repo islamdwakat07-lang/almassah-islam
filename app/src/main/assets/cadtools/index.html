@@ -40,12 +40,17 @@ select,input[type=text]{border:1.5px solid #e2cf98;border-radius:10px;padding:7p
 .step.ok{color:#1e6b4a}
 .step i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#0c3b26;color:#fff;font-size:12px;flex:none}
 .step.ok i{background:#1e6b4a}
-#toast{position:fixed;left:50%;top:calc(196px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;background:#0c3b26;color:#fff6d6;border:1px solid #c99a2e;border-radius:12px;padding:7px 14px;font-weight:700;font-size:13.5px;max-width:86vw;text-align:center}
+#toast{position:fixed;left:50%;top:calc(230px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;background:#0c3b26;color:#fff6d6;border:1px solid #c99a2e;border-radius:12px;padding:7px 14px;font-weight:700;font-size:13.5px;max-width:86vw;text-align:center}
 #busy{position:fixed;inset:0;z-index:95;background:rgba(5,25,15,.5);display:grid;place-items:center;color:#fff6d6;font-weight:700}
 #busy div{background:#0c3b26;border:1.5px solid #e6c35f;border-radius:16px;padding:14px 22px}
 .hint{position:fixed;z-index:14;left:60px;right:8px;}
 .hint.pill{left:60px;right:8px;border-radius:14px;padding:7px 12px;text-shadow:none;color:#1b1b1b;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .hint.pA{background:#ffe66b}.hint.pB{background:#7beaea}.hint.pOk{background:#9fe3b5}
+#vfBar{position:fixed;z-index:16;left:58px;right:8px;top:calc(120px + env(safe-area-inset-top,0px));display:flex;gap:6px}
+#vfBar button{flex:1;border:2px solid transparent;border-radius:14px;padding:11px 4px;font:800 15px "IBM Plex Sans Arabic";cursor:pointer;background:rgba(255,252,243,.92);color:#333;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#vfBar button.vA.on{background:#ffe66b;border-color:#8a6514;color:#1b1b1b}#vfBar button.vB.on{background:#7beaea;border-color:#0e6f6f;color:#1b1b1b}#vfBar button[data-v=all].on{background:#9fe3b5;border-color:#1e6b4a}
+#vfBar button:disabled{opacity:.45}
+body.fitm .hint{top:calc(176px + env(safe-area-inset-top,0px))}
 #candBar{position:fixed;z-index:35;left:8px;right:8px;display:flex;gap:6px}
 #candBar .b{padding:12px 6px;font-size:15px}
 .hint{top:calc(122px + env(safe-area-inset-top,0px));color:#e8e1c8;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none}
@@ -56,6 +61,7 @@ select,input[type=text]{border:1.5px solid #e2cf98;border-radius:10px;padding:7p
 <div id="tabs"><button data-t="area" class="on">📏 مساحة من نقاط الرصد</button><button data-t="fit">🧩 تركيب ملف على ملف</button></div>
 <canvas id="cv"></canvas>
 <div class="hint" id="hint"></div>
+<div id="vfBar" hidden><button data-v="A" class="vA">🟨 الأساسي</button><button data-v="B" class="vB">🟦 الثاني</button><button data-v="all">👁️ الاثنين</button></div>
 <div id="candBar" hidden><button class="b" id="candOk">✔️ ثبّت النقطة</button><button class="b r" id="candNo" style="flex:none;min-width:80px">✕</button></div>
 <div class="tb"><button id="tOpen" title="افتح ملف جديد">📂</button><button id="tUndo" title="تراجع">↩️</button><button id="zIn">＋</button><button id="zOut">－</button><button id="zAll" title="عرض الكل">⛶</button></div>
 
@@ -85,7 +91,7 @@ select,input[type=text]{border:1.5px solid #e2cf98;border-radius:10px;padding:7p
       <div id="steps"></div>
       <label class="fl"><input type="checkbox" id="keepScale" checked> بدون تغيير القياس (تدوير ونقل بس) — للمخططات المساحية</label>
       <div class="res" id="fitRes" hidden></div>
-      <div class="row"><button class="b g" id="fRestart">↩️ اختار النقاط من جديد</button><button class="b g" id="fShow">👁️ عرض: الكل</button></div>
+      <div class="row"><button class="b g" id="fRestart">↩️ اختار النقاط من جديد</button></div>
       <div class="row"><button class="b" id="fExport" disabled>📐 حفظ الملف المدموج DXF</button></div>
     </div>
   </section>
@@ -168,7 +174,7 @@ $("#zIn").onclick = () => { view.k *= 1.4; draw(); }; $("#zOut").onclick = () =>
 $("#zAll").onclick = () => mode === "area" ? fitTo(ptsBB()) : fitFitView();
 function tap(e) { const d = window.devicePixelRatio || 1, r = cv.getBoundingClientRect(), sx = (e.clientX - r.left) * d, sy = (e.clientY - r.top) * d; mode === "area" ? tapArea(sx, sy) : tapFit(sx, sy); }
 $("#grab").onclick = () => $("#panel").classList.toggle("min");
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); mode = b.dataset.t; $("#pArea").hidden = mode !== "area"; $("#pFit").hidden = mode !== "fit"; hintUpd(); $("#zAll").click(); draw(); });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); mode = b.dataset.t; document.body.classList.toggle("fitm", mode === "fit"); $("#vfBar").hidden = mode !== "fit"; $("#pArea").hidden = mode !== "area"; $("#pFit").hidden = mode !== "fit"; hintUpd(); $("#zAll").click(); draw(); });
 
 /* حفظ ملف */
 const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = no; f.readAsDataURL(blob); });
@@ -209,11 +215,11 @@ function DXF() {
 
 /* =================== التراجع: كل خطوة بتنحفظ، والتراجع بيرجع خطوة خطوة لحد ما يشيل الملفات =================== */
 const HIST = [];
-function snapState() { return { mode, PTS, RAW, ptsName, cols: $("#cols").value, shape: shape.slice(), closed, shapes: shapes.map(x => ({ idx: x.idx.slice() })), FA, FB, picks: picks.map(p => p.slice()), keep: $("#keepScale").checked }; }
+function snapState() { return { mode, PTS, RAW, ptsName, cols: $("#cols").value, shape: shape.slice(), closed, shapes: shapes.map(x => ({ idx: x.idx.slice() })), FA, FB, pa: pa.map(p => p.slice()), pb: pb.map(p => p.slice()), vf, keep: $("#keepScale").checked }; }
 function push() { HIST.push(snapState()); if (HIST.length > 300) HIST.shift(); }
 function undo() {
   const st = HIST.pop(); if (!st) { toast("ما في إشي ترجع عليه"); return; }
-  ({ PTS, RAW, ptsName, shape, closed, shapes, FA, FB, picks } = st); $("#cols").value = st.cols; $("#keepScale").checked = st.keep;
+  ({ PTS, RAW, ptsName, shape, closed, shapes, FA, FB, pa, pb, vf } = st); $("#cols").value = st.cols; $("#keepScale").checked = st.keep;
   if (st.mode !== mode) document.querySelector(`#tabs button[data-t="${st.mode}"]`).click();
   // واجهة القسمين
   $("#areaWork").hidden = !PTS.length; $("#colBox").hidden = !RAW; $("#ptsInfo").textContent = PTS.length ? `${ptsName}: ${PTS.length} نقطة` : "ملف النقاط من جهاز الـ GPS (CSV أو TXT)، أو ملف أوتوكاد DXF / DWG فيه نقاط الرصد.";
@@ -340,81 +346,97 @@ $("#aDxf").onclick = async () => {
 };
 
 /* =================== 2) تركيب ملف على ملف بنقطتين =================== */
-let FA = null, FB = null, picks = [], show = "all", T = null, cand = null;   // picks: [A1, B1, A2, B2]
-const STEPS = [["A", "النقطة 1 على الملف الأساسي"], ["B", "نفس النقطة 1 على الملف الثاني"], ["A", "النقطة 2 على الملف الأساسي"], ["B", "نفس النقطة 2 على الملف الثاني"]];
+/* كبسة بتعرض الأساسي، وكبسة بتعرض الثاني. على الملف الظاهر بتختار نقطة 1 ونقطة 2. */
+let FA = null, FB = null, pa = [], pb = [], vf = "A", T = null, cand = null;
+let picks = [];   // [A1, B1, A2, B2] للحساب
 async function loadFit(f, which) {
-  try { const doc = await readCad(f); doc.bb = entsBB(doc.ents); push(); if (which === "A") FA = doc; else FB = doc; }
+  try { const doc = await readCad(f); doc.bb = entsBB(doc.ents); push(); if (which === "A") { FA = doc; pa = []; } else { FB = doc; pb = []; } vf = which; }
   catch (e) { toast("تعذّر قراءة الملف: " + (e.message || e), 3500); }
-  busy(""); picks = []; T = null; cand = null; candUpd(); fitUpd(); fitFitView();
+  busy(""); cand = null; candUpd(); solve(); fitUpd(); fitFitView();
 }
 $("#fA").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) { busy("…جاري قراءة الملف"); loadFit(f, "A"); } };
 $("#fB").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) { busy("…جاري قراءة الملف"); loadFit(f, "B"); } };
-const curStep = () => picks.length < 4 ? STEPS[picks.length] : null;
-function fitHint() { if (!FA || !FB) return ""; const s = curStep(); if (!s) return "✓ تركّب الملف الثاني على الأساسي";
-  return `الخطوة ${picks.length + 1} من 4 · ${s[0] === "A" ? "🟨 الملف الأساسي" : "🟦 الملف الثاني"}: ` + (cand ? "تأكد من النقطة واكبس «ثبّت»، أو اضغط مكان ثاني" : "اضغط على " + (picks.length < 2 ? "النقطة 1" : "النقطة 2") + " (بتلقط لحالها على أقرب زاوية)"); }
+const curStep = () => (vf === "A" && pa.length < 2) ? ["A"] : (vf === "B" && pb.length < 2) ? ["B"] : null;
+function setVf(v) { if (v === "all" && !T) return toast("بعد ما تختار نقطتين على كل ملف"); vf = v; cand = null; candUpd(); fitUpd(); fitFitView(); }
+function fitHint() {
+  if (mode !== "fit") return "";
+  if (vf === "all") return T ? "✓ الملف الثاني (أزرق) مركّب على الأساسي" : "";
+  const doc = vf === "A" ? FA : FB, L = vf === "A" ? pa : pb, nm = vf === "A" ? "🟨 الملف الأساسي" : "🟦 الملف الثاني";
+  if (!doc) return `${nm}: ما فتحته لسا — اكبس 📂 تحت`;
+  if (L.length >= 2) return `${nm}: ✓ اخترت النقطتين` + (T ? "" : " — هلأ اكبس على " + (vf === "A" ? "🟦 الثاني" : "🟨 الأساسي") + " فوق");
+  return `${nm}: ` + (cand ? "تأكد من العلامة واكبس «ثبّت»، أو اضغط مكان ثاني" : `اضغط على النقطة ${L.length + 1}`);
+}
 function fitFitView() {
-  const s = curStep();
-  if (!T && s && s[0] === "B" && FB) return fitTo(FB.bb);
-  if (!T && s && s[0] === "A" && FA) return fitTo(FA.bb);
+  if (vf === "A" && FA) return fitTo(FA.bb);
+  if (vf === "B" && FB) return fitTo(FB.bb);
   fitTo(unionBB([FA && FA.bb, FB && (T ? entsBB(FB.ents, T) : FB.bb)]));
 }
 function fitUpd() {
-  $("#fitInfo").innerHTML = `الأساسي: <b>${FA ? esc(FA.name) + " (" + FA.ents.length + ")" : "—"}</b><br>الثاني: <b>${FB ? esc(FB.name) + " (" + FB.ents.length + ")" : "—"}</b>`;
-  $("#fitWork").hidden = !(FA && FB);
-  $("#steps").innerHTML = STEPS.map((s, i) => `<div class="step${i < picks.length ? " ok" : i === picks.length ? " cur" : ""}"><i>${i < picks.length ? "✓" : i + 1}</i>${s[1]}${picks[i] ? ` <span style="direction:ltr;font:11px monospace;color:#5d6458">${fmt(picks[i][0])}, ${fmt(picks[i][1])}</span>` : ""}</div>`).join("");
+  $("#fitInfo").innerHTML = `الأساسي: <b>${FA ? esc(FA.name) : "—"}</b> · الثاني: <b>${FB ? esc(FB.name) : "—"}</b>`;
+  $("#fitWork").hidden = !(FA || FB);
+  const line = (nm, L, col) => `<div class="step${L.length >= 2 ? " ok" : ""}"><i style="background:${col};color:#1b1b1b">${L.length}</i>${nm}: ${L.length ? L.map((q, k) => `نقطة ${k + 1} ✓`).join(" · ") : "ما اخترت نقاط"}</div>`;
+  $("#steps").innerHTML = line("🟨 الأساسي", pa, "#ffe66b") + line("🟦 الثاني", pb, "#7beaea");
+  document.querySelectorAll("#vfBar button").forEach(b => { b.classList.toggle("on", b.dataset.v === vf); if (b.dataset.v === "all") b.disabled = !T; });
+  $("#vfBar").hidden = mode !== "fit";
   $("#fExport").disabled = !T;
   const r = $("#fitRes"); r.hidden = !T;
-  if (T) { const dA = Math.hypot(picks[2][0] - picks[0][0], picks[2][1] - picks[0][1]), dB = Math.hypot(picks[3][0] - picks[1][0], picks[3][1] - picks[1][1]);
-    const p2 = T([picks[3][0], picks[3][1]]), err = Math.hypot(p2[0] - picks[2][0], p2[1] - picks[2][1]);
+  if (T) { const dA = Math.hypot(pa[1][0] - pa[0][0], pa[1][1] - pa[0][1]), dB = Math.hypot(pb[1][0] - pb[0][0], pb[1][1] - pb[0][1]);
+    const p2 = T(pb[1]), err = Math.hypot(p2[0] - pa[1][0], p2[1] - pa[1][1]);
     r.innerHTML = `الدوران: <b>${fmt(T.rot, 4)}°</b> · القياس: <b>${fmt(T.s, 5)}</b><br>المسافة بين النقطتين: الأساسي <b>${fmt(dA, 3)}</b> م، الثاني <b>${fmt(dB, 3)}</b> م (فرق ${fmt(Math.abs(dA - dB), 3)} م)` + ($("#keepScale").checked ? `<br>الفرق عند النقطة 2 بعد التركيب: <b>${fmt(err, 3)} م</b>` : ""); }
   hintUpd(); draw();
 }
 function solve() {
+  picks = pa.length === 2 && pb.length === 2 ? [pa[0], pb[0], pa[1], pb[1]] : [];
   if (picks.length < 4) { T = null; return; }
   const [a1, b1, a2, b2] = picks, va = [a2[0] - a1[0], a2[1] - a1[1]], vb = [b2[0] - b1[0], b2[1] - b1[1]];
-  const la = Math.hypot(...va), lb = Math.hypot(...vb); if (lb < 1e-9 || la < 1e-9) { toast("النقطتين لازم يكونوا مختلفات"); picks = picks.slice(0, 2); T = null; return; }
+  const la = Math.hypot(...va), lb = Math.hypot(...vb); if (lb < 1e-9 || la < 1e-9) { toast("النقطتين لازم يكونوا مختلفات"); T = null; return; }
   const th = Math.atan2(va[1], va[0]) - Math.atan2(vb[1], vb[0]), s = $("#keepScale").checked ? 1 : la / lb, c = Math.cos(th) * s, sn = Math.sin(th) * s;
   const tx = a1[0] - (c * b1[0] - sn * b1[1]), ty = a1[1] - (sn * b1[0] + c * b1[1]);
   T = p => [c * p[0] - sn * p[1] + tx, sn * p[0] + c * p[1] + ty]; T.s = s; T.rot = th * 180 / Math.PI; T.tx = tx; T.ty = ty;
 }
 $("#keepScale").addEventListener("pointerdown", () => push()); $("#keepScale").onchange = () => { solve(); fitUpd(); };
-function nearestSnap(doc, sx, sy, X) {
+function nearestSnap(doc, sx, sy) {
   const d = window.devicePixelRatio || 1, R = 30 * d; let best = null, bd = R;
   const w0 = S2W(sx - R, sy + R), w1 = S2W(sx + R, sy - R);
-  for (const e of doc.ents) { const b = bbox(e); if (!X && (b[0] > w1[0] || b[2] < w0[0] || b[1] > w1[1] || b[3] < w0[1])) continue;
-    for (const q of snaps(e)) { if (q[2] === "i") continue; const p = X ? X(q) : q, s = W2S(p[0], p[1]), dd = Math.hypot(s[0] - sx, s[1] - sy); if (dd < bd) { bd = dd; best = [q[0], q[1]]; } } }
+  for (const e of doc.ents) { const b = bbox(e); if (b[0] > w1[0] || b[2] < w0[0] || b[1] > w1[1] || b[3] < w0[1]) continue;
+    for (const q of snaps(e)) { if (q[2] === "i") continue; const sp = W2S(q[0], q[1]), dd = Math.hypot(sp[0] - sx, sp[1] - sy); if (dd < bd) { bd = dd; best = [q[0], q[1]]; } } }
   return best || S2W(sx, sy);
 }
 function tapFit(sx, sy) {
-  if (!FA || !FB) return; const s = curStep(); if (!s) { toast("خلصت النقاط. اكبس «اختار النقاط من جديد» لتعيد."); return; }
-  const doc = s[0] === "A" ? FA : FB; cand = nearestSnap(doc, sx, sy); candUpd(); hintUpd(); draw();
+  if (vf === "all") return toast("اكبس 🟨 الأساسي أو 🟦 الثاني فوق لتختار عليه");
+  const doc = vf === "A" ? FA : FB; if (!doc) return toast("افتح الملف أول من تحت 📂");
+  if ((vf === "A" ? pa : pb).length >= 2) return toast("اخترت نقطتين على هذا الملف. لتغيّرهم اكبس ↩️ تراجع");
+  cand = nearestSnap(doc, sx, sy); candUpd(); hintUpd(); draw();
 }
 function candUpd() { const b = $("#candBar"); b.hidden = !cand; if (cand) b.style.bottom = ($("#panel").offsetHeight + 8) + "px"; }
 $("#candNo").onclick = () => { cand = null; candUpd(); hintUpd(); draw(); };
 $("#candOk").onclick = () => {
-  if (!cand) return; const s = curStep(); push(); picks.push(cand); cand = null; candUpd();
-  if (picks.length === 4) { solve(); if (T) { toast("✓ تركّب الملف الثاني على الأساسي"); show = "all"; $("#fShow").textContent = "👁️ عرض: الكل"; } }
-  fitUpd(); if (curStep() && curStep()[0] !== s[0]) { fitFitView(); toast(curStep()[0] === "A" ? "🟨 هلأ على الملف الأساسي" : "🟦 هلأ على الملف الثاني", 1600); } else if (T) fitFitView();
+  if (!cand) return; push(); (vf === "A" ? pa : pb).push(cand); cand = null; candUpd(); solve();
+  if (T) { vf = "all"; toast("✓ تركّب الملف الثاني على الأساسي"); fitUpd(); fitFitView(); return; }
+  const L = vf === "A" ? pa : pb, other = vf === "A" ? "B" : "A";
+  if (L.length >= 2 && (other === "A" ? FA : FB)) { vf = other; toast(other === "A" ? "🟨 هلأ اختار نفس النقطتين على الملف الأساسي" : "🟦 هلأ اختار نفس النقطتين على الملف الثاني", 2400); fitUpd(); fitFitView(); return; }
+  fitUpd();
 };
-$("#fRestart").onclick = () => { cand = null; candUpd(); if (!picks.length) return; push(); picks = []; T = null; fitUpd(); fitFitView(); };
-$("#fShow").onclick = () => { show = show === "all" ? "A" : show === "A" ? "B" : "all"; $("#fShow").textContent = "👁️ عرض: " + ({ all: "الكل", A: "الأساسي بس", B: "الثاني بس" })[show]; draw(); };
+document.querySelectorAll("#vfBar button").forEach(b => b.onclick = () => setVf(b.dataset.v));
+$("#fRestart").onclick = () => { cand = null; candUpd(); if (!pa.length && !pb.length) return; push(); pa = []; pb = []; vf = FA ? "A" : "B"; solve(); fitUpd(); fitFitView(); };
 function paintFit() {
-  const d = window.devicePixelRatio || 1, s = curStep();
-  // وقت الاختيار: بس الملف المطلوب ظاهر (بدون تداخل)
-  const showA = FA && (T ? show !== "B" : (s ? s[0] === "A" : true)), showB = FB && (T ? show !== "A" : (s ? s[0] === "B" : true));
-  if (showA) drawEnts(FA, null, T ? null : null, 1);
-  if (showB) drawEnts(FB, T || null, T ? "#33e6e6" : null, 1);
-  if (s && !T && FA && FB) {   // نقاط الالتقاط (زوايا ونهايات) لما نكون مكبّرين
-    const doc = s[0] === "A" ? FA : FB, w0 = S2W(0, cv.height), w1 = S2W(cv.width, 0); let n = 0; ctx.fillStyle = s[0] === "A" ? "rgba(255,230,107,.9)" : "rgba(123,234,234,.9)";
-    for (const e of doc.ents) { const b = bbox(e); if (b[0] > w1[0] || b[2] < w0[0] || b[1] > w1[1] || b[3] < w0[1]) continue;
-      for (const q of snaps(e)) { if (q[2] !== "e" && q[2] !== "n") continue; const sp = W2S(q[0], q[1]); if (sp[0] < 0 || sp[1] < 0 || sp[0] > cv.width || sp[1] > cv.height) continue; if (++n > 1500) break; ctx.fillRect(sp[0] - 2 * d, sp[1] - 2 * d, 4 * d, 4 * d); }
-      if (n > 1500) break; }
+  const d = window.devicePixelRatio || 1;
+  const showA = FA && (vf === "A" || vf === "all"), showB = FB && (vf === "B" || (vf === "all" && T));
+  if (showA) drawEnts(FA, null, null, 1);
+  if (showB) drawEnts(FB, vf === "all" ? T : null, vf === "all" ? "#33e6e6" : null, 1);
+  if (vf !== "all") {   // نقاط الالتقاط (زوايا ونهايات)
+    const doc = vf === "A" ? FA : FB;
+    if (doc) { const w0 = S2W(0, cv.height), w1 = S2W(cv.width, 0); let n = 0; ctx.fillStyle = vf === "A" ? "rgba(255,230,107,.9)" : "rgba(123,234,234,.9)";
+      for (const e of doc.ents) { const b = bbox(e); if (b[0] > w1[0] || b[2] < w0[0] || b[1] > w1[1] || b[3] < w0[1]) continue;
+        for (const q of snaps(e)) { if (q[2] !== "e" && q[2] !== "n") continue; const sp = W2S(q[0], q[1]); if (sp[0] < 0 || sp[1] < 0 || sp[0] > cv.width || sp[1] > cv.height) continue; if (++n > 1500) break; ctx.fillRect(sp[0] - 2 * d, sp[1] - 2 * d, 4 * d, 4 * d); }
+        if (n > 1500) break; } }
   }
-  if (cand) { const sp = W2S(cand[0], cand[1]), col = s && s[0] === "A" ? "#ffe66b" : "#7beaea";
+  const mark = (q, k, col) => { const sp = W2S(q[0], q[1]); ctx.strokeStyle = col; ctx.lineWidth = 3 * d; ctx.beginPath(); ctx.arc(sp[0], sp[1], 11 * d, 0, 7); ctx.stroke(); ctx.fillStyle = col; ctx.font = `bold ${16 * d}px sans-serif`; ctx.fillText(String(k), sp[0] + 13 * d, sp[1] - 11 * d); };
+  if (showA) pa.forEach((q, k) => mark(q, k + 1, "#ffe66b"));
+  if (showB) pb.forEach((q, k) => mark(vf === "all" ? T(q) : q, k + 1, "#7beaea"));
+  if (cand) { const sp = W2S(cand[0], cand[1]), col = vf === "A" ? "#ffe66b" : "#7beaea";
     ctx.strokeStyle = col; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.moveTo(sp[0] - 26 * d, sp[1]); ctx.lineTo(sp[0] + 26 * d, sp[1]); ctx.moveTo(sp[0], sp[1] - 26 * d); ctx.lineTo(sp[0], sp[1] + 26 * d); ctx.stroke();
     ctx.lineWidth = 3 * d; ctx.beginPath(); ctx.arc(sp[0], sp[1], 14 * d, 0, 7); ctx.stroke(); }
-  picks.forEach((p, i) => { const onB = i % 2 === 1; if (onB && !showB) return; if (!onB && !showA) return; const q = onB && T ? T(p) : p, sp = W2S(q[0], q[1]);
-    ctx.strokeStyle = onB ? "#33e6e6" : "#ffee33"; ctx.lineWidth = 2.5 * d; ctx.beginPath(); ctx.arc(sp[0], sp[1], 9 * d, 0, 7); ctx.stroke(); ctx.fillStyle = ctx.strokeStyle; ctx.font = `bold ${13 * d}px sans-serif`; ctx.fillText(String((i >> 1) + 1), sp[0] + 11 * d, sp[1] - 9 * d); });
 }
 $("#fExport").onclick = async () => {
   if (!T) return; busy("…جاري تجهيز الملف");

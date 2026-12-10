@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-tool="geooff">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جيومولج بدون نت</title>
+<link rel="stylesheet" href="../ifraz/fonts.css">
+<link rel="stylesheet" href="../theme.css">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#1d2a22}
+main{max-width:620px;margin:0 auto;padding:12px 14px 60px}
+.card{background:#fffcf3;border:1.5px solid #e2cf98;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 8px 18px -14px rgba(8,42,27,.5),inset 0 1px 0 #fff}
+h2{margin:0 0 6px;font:700 18px "Reem Kufi","IBM Plex Sans Arabic";color:#0c3b26}
+.muted{color:#5d6458;font-size:13px;margin:0}
+.big{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:700 18px "IBM Plex Sans Arabic";cursor:pointer;color:#fff6d6;background:linear-gradient(180deg,#1b7049,#0c3b26);box-shadow:0 0 0 1.5px #e6c35f,0 8px 16px -8px rgba(8,42,27,.7)}
+.big.pause{background:linear-gradient(180deg,#b3412e,#7d2414)}
+.st{margin-top:10px;font-weight:700;font-size:14px;color:#8a6514;min-height:1.4em}.st.ok{color:#1e6b4a}.st.bad{color:#b91c1c}
+.tot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:13px;color:#5d6458}
+.tot b{color:#0c3b26}
+.lay{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:9px 2px;border-bottom:1px solid #efe5cb}
+.lay:last-child{border-bottom:0}
+.lay input{width:20px;height:20px;accent-color:#17613f}
+.lay b{font-size:14.5px;color:#0c3b26}
+.lay small{display:block;color:#5d6458;font-size:12px}
+.lay .pc{font:700 13px "IBM Plex Sans Arabic";color:#8a6514;min-width:46px;text-align:left}
+.lay .pc.done{color:#1e6b4a}
+.bar{grid-column:2/4;height:6px;border-radius:99px;background:#f3ead2;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#c99a2e,#17613f);width:0}
+.lay.cur{background:linear-gradient(90deg,transparent,#fff3cc)}
+label.f{display:block;font-size:13px;font-weight:700;color:#5d6458;margin:8px 0 4px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;border:1.5px solid #e2cf98;background:#fff;color:#0c3b26;border-radius:10px;padding:7px 4px;font:700 13px "IBM Plex Sans Arabic";cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00;border-color:#c99a2e}
+.lnk{border:0;background:none;color:#b91c1c;font:700 13px "IBM Plex Sans Arabic";cursor:pointer;text-decoration:underline;padding:0}
+.tip{font-size:13px;line-height:1.8;color:#3d4a40;margin:0;padding-inline-start:18px}
+</style>
+</head>
+<body>
+<div class="am-bar"><span class="am-title"><span style="width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,#fff1b8,#e6c35f);display:grid;place-items:center;font-size:21px">📦</span><b>جيومولج بدون نت</b></span><a class="am-home" href="../geomolg/index.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg>GEO إسلام</a></div>
+<div class="am-spacer" aria-hidden="true"></div>
+<main>
+  <section class="card">
+    <h2>📦 نسخة من طبقات جيومولج على هاتفك</h2>
+    <p class="muted">بننزّل الطبقات على مهل (طلب واحد كل كم ثانية، وحد يومي) عشان ما نضغط على خادم جيومولج. كل ما تفتح هاي الصفحة وتكبس «كمّل» بيكمّل من حيث وقف. لما تخلص، GEO إسلام والـ DXF والكنتور بيشتغلوا بدون نت.</p>
+    <div style="height:10px"></div>
+    <button class="big" id="go">▶️ ابدأ التنزيل</button>
+    <div class="st" id="st"></div>
+    <div class="tot"><span>المخزّن على الهاتف: <b id="use">—</b></span><span>طلبات اليوم: <b id="day">0</b></span></div>
+  </section>
+
+  <section class="card">
+    <h2>⚙️ السرعة والحد اليومي</h2>
+    <label class="f">السرعة</label>
+    <div class="seg" id="spd"></div>
+    <label class="f">حد الطلبات باليوم (كل طلب ≈ 1000 عنصر)</label>
+    <div class="seg" id="cap"></div>
+  </section>
+
+  <section class="card">
+    <h2>🗂️ الطبقات</h2>
+    <p class="muted">شيل الإشارة عن أي طبقة ما بدك تنزّلها. الترتيب من الأصغر للأكبر.</p>
+    <div id="list"></div>
+  </section>
+
+  <section class="card">
+    <h2>💡 ملاحظات</h2>
+    <ul class="tip">
+      <li>خلّي الصفحة مفتوحة والشاشة شغالة وقت التنزيل. إذا طلعت من التطبيق بيوقف، وبيكمّل لما ترجع تكبس «كمّل».</li>
+      <li>الأفضل على واي فاي. المجموع كامل تقريباً 2.5 جيجا نت، وبيتخزن على الهاتف 300 ميجا تقريباً.</li>
+      <li>البيانات المحفوظة هي نسخة وقت التنزيل. لتحديث طبقة: «امسح» عندها ونزّلها من جديد.</li>
+      <li>ما بننزّل أسماء المالكين، بس أرقام القطع والأحواض وحدودها.</li>
+    </ul>
+  </section>
+</main>
+<script src="../geotoken.js"></script>
+<script src="../geo-offline.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const G = window.GeoOff;
+let cfg = { spd: "calm", cap: 400, skip: [] };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem("geo-off-cfg") || "{}")); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem("geo-off-cfg", JSON.stringify(cfg)); } catch (e) {} };
+const SPD = { calm: ["🐢 هادئ (طلب كل 5 ث)", 5000], mid: ["عادي (كل 2 ث)", 2000] };
+const CAP = [[200, "200"], [400, "400"], [800, "800"], [0, "بدون حد"]];
+const fmt = n => n == null ? "—" : Number(n).toLocaleString("en-US");
+const mb = b => b == null ? "—" : b > 1073741824 ? (b / 1073741824).toFixed(2) + " جيجا" : (b / 1048576).toFixed(1) + " ميجا";
+function seg(el, items, val, on) { el.innerHTML = items.map(([v, t]) => `<button data-v="${v}"${String(v) === String(val) ? ' class="on"' : ""}>${t}</button>`).join(""); el.querySelectorAll("button").forEach(b => b.onclick = () => on(b.dataset.v)); }
+function drawCfg() {
+  seg($("#spd"), Object.entries(SPD).map(([k, v]) => [k, v[0]]), cfg.spd, v => { cfg.spd = v; saveCfg(); drawCfg(); });
+  seg($("#cap"), CAP, cfg.cap, v => { cfg.cap = +v; saveCfg(); drawCfg(); });
+}
+let curLayer = null;
+async function drawList() {
+  const s = await G.stats();
+  $("#use").textContent = mb(s.usage); $("#day").textContent = G.dayCount();
+  let all = true;
+  $("#list").innerHTML = G.LAYERS.map((L, i) => {
+    const j = s.jobs[i], pct = j.done ? 100 : j.total ? Math.min(99, Math.floor(j.got / j.total * 100)) : 0, on = !cfg.skip.includes(L.id);
+    if (on && !j.done) all = false;
+    return `<div class="lay${curLayer === L.id ? " cur" : ""}"><input type="checkbox" data-id="${L.id}" ${on ? "checked" : ""}><span><b>${L.ar}</b><small>${fmt(j.got)}${j.total ? " من " + fmt(j.total) : ""}${j.upd ? " · " + new Date(j.upd).toLocaleDateString("ar-EG") : ""}${j.got ? ` · <button class="lnk" data-del="${L.id}">امسح</button>` : ""}</small></span><span class="pc${j.done ? " done" : ""}">${j.done ? "✓ تم" : pct + "%"}</span><span class="bar"><i style="width:${pct}%"></i></span></div>`;
+  }).join("");
+  $("#list").querySelectorAll("input[data-id]").forEach(c => c.onchange = () => { cfg.skip = cfg.skip.filter(x => x !== c.dataset.id); if (!c.checked) cfg.skip.push(c.dataset.id); saveCfg(); drawList(); });
+  $("#list").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (G.isRunning()) return alert("وقّف التنزيل أول."); const L = G.BY[b.dataset.del]; if (!confirm(`تمسح «${L.ar}» من الهاتف؟`)) return; await G.reset(L.id); drawList(); });
+  if (!G.isRunning()) $("#go").textContent = all ? "✓ كل الطبقات المختارة نزلت" : (s.jobs.some(j => j.got) ? "▶️ كمّل التنزيل" : "▶️ ابدأ التنزيل");
+  return all;
+}
+function stat(t, c) { const e = $("#st"); e.textContent = t || ""; e.className = "st" + (c ? " " + c : ""); }
+let wake = null, lastDraw = 0;
+$("#go").onclick = async () => {
+  if (G.isRunning()) { G.stop(); stat("…بوقف بعد الطلب الحالي"); return; }
+  if (!navigator.onLine) return stat("ما في نت هلأ.", "bad");
+  if (cfg.cap && G.dayCount() >= cfg.cap) return stat(`وصلت حد اليوم (${cfg.cap} طلب). كمّل بكرة، أو غيّر الحد.`, "bad");
+  try { wake = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch (e) {}
+  $("#go").textContent = "⏸️ وقّف"; $("#go").classList.add("pause"); stat("…جاري التنزيل");
+  await G.run({ layers: G.LAYERS.map(l => l.id).filter(id => !cfg.skip.includes(id)), delay: SPD[cfg.spd][1], dailyCap: cfg.cap,
+    onProgress: async p => {
+      if (p.state === "run") { curLayer = p.layer; const L = G.BY[p.layer]; stat(`…${L.ar}: ${fmt(p.job.got)}${p.job.total ? " من " + fmt(p.job.total) : ""}`); if (Date.now() - lastDraw > 1500) { lastDraw = Date.now(); drawList(); } }
+      else if (p.state === "paused") stat("⏸️ توقف. اكبس «كمّل» وقت ما بدك.");
+      else if (p.state === "cap") stat(`✓ خلصت حصة اليوم (${cfg.cap} طلب). كمّل بكرة إن شاء الله.`, "ok");
+      else if (p.state === "error") stat("توقف بسبب خطأ من جيومولج أو النت. جرّب كمان شوي. (" + p.msg + ")", "bad");
+      else if (p.state === "done") stat("✓ خلص تنزيل كل الطبقات المختارة.", "ok");
+    } });
+  curLayer = null; $("#go").classList.remove("pause"); try { wake && wake.release(); } catch (e) {} wake = null; drawList();
+};
+document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && G.isRunning() && navigator.wakeLock) { try { wake = await navigator.wakeLock.request("screen"); } catch (e) {} } });
+drawCfg(); drawList();
+</script>
+</body>
+</html>

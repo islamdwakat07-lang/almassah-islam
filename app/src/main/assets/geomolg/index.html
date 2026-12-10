@@ -75,6 +75,10 @@ select:disabled{opacity:.55}
 .pBtns{display:grid;gap:8px;margin-top:8px}
 .pBtns .go{margin:0}
 .pBtns .go.sec{background:#fffaf0;color:var(--am-green-800,#0f5a37);box-shadow:0 0 0 1.5px var(--am-gold-500,#c9a24a)}
+.offBox{border:1.5px dashed #c99a2e;border-radius:14px;padding:6px 10px 10px;margin:0 0 10px;background:#fffaf0}
+.offLink{display:block;text-align:center;margin-top:4px;padding:8px;border-radius:10px;background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00;font-weight:700;text-decoration:none}
+.offTag{position:absolute;z-index:500;top:8px;left:50%;transform:translateX(-50%);background:#0c3b26;color:#f3dc93;border:1.5px solid #c99a2e;border-radius:99px;padding:3px 12px;font-weight:700;font-size:12.5px;pointer-events:none;white-space:nowrap}
+.offLbl span{display:inline-block;transform:translate(-50%,-50%);font:700 11px "IBM Plex Sans Arabic",sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap}
 </style>
 <script src="../archive.js"></script>
 </head>
@@ -139,12 +143,15 @@ select:disabled{opacity:.55}
   <header><h3>الطبقات والخلفية</h3><button class="x" type="button" data-close>✕</button></header>
   <div class="body">
     <label class="f" style="margin:4px 0 8px">الصورة الجوية<select id="base"></select></label>
+    <div class="offBox"><label class="lay"><input type="checkbox" id="offMode"><span class="sw" style="border-color:#8a6514;background:#fff1b8"></span><span>📦 بدون نت: من النسخة المحفوظة على الهاتف<small id="offInfo">اعرض الطبقات وابحث عن القطع من البيانات اللي نزّلتها</small></span></label>
+      <a class="offLink" href="../geooff/index.html">⬇️ تنزيل وتحديث النسخة المحفوظة</a></div>
     <div id="layList"></div>
     <p class="msg" style="color:var(--am-muted)">المصدر: جيومولج – وزارة الحكم المحلي. المعلومات للاستئناس وليست وثيقة رسمية.</p>
   </div>
 </section>
 
 <script src="../geotoken.js"></script>
+<script src="../geo-offline.js"></script>
 <script src="lib/leaflet.js"></script>
 <script src="lib/proj4.js"></script>
 <script src="lib/proj4leaflet.js"></script>
@@ -258,6 +265,8 @@ let busyN = 0; function busy(d) { busyN = Math.max(0, busyN + d); $("#busy").cla
 
 const services = {};   // svc name -> {layer, cfg}
 function applyLayers() {
+  if (st.off) { Object.values(services).forEach(x => { if (x.added) { map.removeLayer(x.layer); x.added = false; } }); offDraw().catch(() => {}); return; }
+  if (window.offGroup) offGroup.clearLayers();
   const want = {};
   LAYERS.forEach(l => { if (st.on[l.id]) { (want[l.svc] = want[l.svc] || { cfg: l, ids: [] }).ids.push(...l.ids); } });
   // stable z-order: as listed
@@ -596,6 +605,94 @@ function dropPin(x, y) {
     html: '<svg viewBox="0 0 30 40" width="30" height="40"><path d="M15 39C12 30 2 24 2 14a13 13 0 1 1 26 0c0 10-10 16-13 25Z" fill="#0f5a37" stroke="#e6c35f" stroke-width="2.5"/><circle cx="15" cy="14" r="5" fill="#f3dc93"/></svg>' }) }).addTo(map);
 }
 map.on("click", e => { const [x, y] = toXY(e.latlng); dropPin(x, y); clearHi(); curParcel = null; identifyAt(x, y, false); });
+
+/* ---------- بدون نت: النسخة المحفوظة على الهاتف (geo-offline.js) ---------- */
+const OFF_MAP = { blkR: ["blkR"], blkN: ["blkN"], pla: ["pla"], parR: ["parR"], abc: ["abc"], com: ["com"], ump: ["ump"], cont: ["c5"], cont1: ["c1"], state: ["stR", "stS"], agri: ["agri"], nat: ["nat"] };
+const SVC_OFF = {}; window.GeoOff && GeoOff.LAYERS.forEach(L => SVC_OFF[L.svc + "/" + L.lid] = L.id);
+const offGroup = window.offGroup = L.layerGroup().addTo(map);
+const offRend = L.canvas({ padding: .3 });
+let offTag = null, offSeq = 0, offNoted = false;
+function offBadge(t) { if (!offTag) { offTag = L.DomUtil.create("div", "offTag", map.getContainer()); } offTag.textContent = t; offTag.hidden = !t; }
+async function offDraw() {
+  if (!st.off || !window.GeoOff) { offGroup.clearLayers(); offBadge(""); return; }
+  const seq = ++offSeq, s = map.getSize(), a = toXY(map.containerPointToLatLng([0, s.y])), b = toXY(map.containerPointToLatLng([s.x, 0])), bb = [a[0], a[1], b[0], b[1]], w = b[0] - a[0];
+  const want = LAYERS.filter(l => st.on[l.id] && OFF_MAP[l.id]);
+  const layers = []; let skipped = false;
+  for (const l of want) for (const id of OFF_MAP[l.id]) {
+    const lim = /^c\d/.test(id) ? 2500 : /^(pla|parR)$/.test(id) ? 5000 : /^(ump)$/.test(id) ? 8000 : 60000;
+    if (w > lim) { skipped = true; continue; }
+    const fs = await GeoOff.query(id, bb, 2500); if (seq !== offSeq) return;
+    if (fs) layers.push({ l, id, fs });
+  }
+  offGroup.clearLayers();
+  layers.forEach(({ l, id, fs }) => fs.forEach(f => {
+    if (id === "com") { offGroup.addLayer(L.marker(toLL(f.parts[0][0][0], f.parts[0][0][1]), { interactive: false, icon: L.divIcon({ className: "offLbl", iconSize: [0, 0], html: `<span>${esc(f.attributes.CommunityName_Arabic || "")}</span>` }) })); return; }
+    const ll = f.parts.map(p => p.map(q => toLL(q[0], q[1])));
+    const line = /^c\d/.test(id);
+    const opt = { renderer: offRend, interactive: false, color: l.c, weight: line ? (id === "c5" ? 1.6 : 1) : (id === "pla" || id === "parR" ? 1.4 : 2.2), opacity: .95, fill: !line, fillOpacity: id === "ump" || id === "abc" || /^st/.test(id) || id === "agri" || id === "nat" ? .12 : 0, fillColor: l.c };
+    offGroup.addLayer(line ? L.polyline(ll, opt) : L.polygon(ll, opt));
+  }));
+  // أرقام القطع لما نكون قريبين
+  if (map.getZoom() >= 10) layers.filter(x => x.id === "pla" || x.id === "parR").forEach(({ id, fs }) => fs.slice(0, 600).forEach(f => {
+    const n = id === "pla" ? f.attributes.Plot_NO : f.attributes.ParcelNumber; if (n == null) return; const c = innerPoint(f.parts[0]);
+    offGroup.addLayer(L.marker(toLL(c[0], c[1]), { interactive: false, icon: L.divIcon({ className: "offLbl", iconSize: [0, 0], html: `<span>${esc(n)}</span>` }) }));
+  }));
+  offBadge(skipped ? "📦 بدون نت · كبّر الخريطة لتظهر كل الطبقات" : "📦 بدون نت · من النسخة المحفوظة");
+}
+map.on("moveend", () => { if (st.off) offDraw(); });
+/* تنفيذ الاستعلامات من النسخة المحفوظة بنفس شكل ردود جيومولج */
+function parseWhere(w) {
+  const conds = []; String(w || "").split(/\s+AND\s+/i).forEach(c => {
+    let m = c.match(/^\s*([\w.]+)\s*=\s*'((?:[^']|'')*)'\s*$/); if (m) return conds.push([m[1], "eq", m[2].replace(/''/g, "'")]);
+    m = c.match(/^\s*([\w.]+)\s*=\s*(-?[\d.]+)\s*$/); if (m) return conds.push([m[1], "eq", m[2]]);
+    m = c.match(/^\s*([\w.]+)\s+LIKE\s+'((?:[^']|'')*)'\s*$/i); if (m) return conds.push([m[1], "like", new RegExp("^" + m[2].replace(/''/g, "'").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$")]);
+  });
+  return conds;
+}
+const condOk = (a, conds) => conds.every(([f, op, v]) => op === "eq" ? GeoOff.norm(a[f]) === GeoOff.norm(v) : v.test(String(a[f] == null ? "" : a[f])));
+const toGeom = f => f.parts && (f.parts.length === 1 && f.parts[0].length === 1 ? { x: f.parts[0][0][0], y: f.parts[0][0][1] } : f.layer && /^c\d/.test(f.layer.id) ? { paths: f.parts } : { rings: f.parts });
+async function offRq(url, p) {
+  if (!window.GeoOff) throw new Error("لا توجد نسخة محفوظة");
+  const m = url.match(/services\/([^/]+)\/MapServer\/(?:(\d+)\/)?(query|identify)$/); if (!m) throw new Error("غير متوفر بدون نت");
+  if (m[3] === "identify") {
+    const g = JSON.parse(p.geometry), ids = String(p.layers || "").replace(/^all:/, "").split(",").filter(Boolean);
+    const res = [];
+    for (const lid of ids) { const id = SVC_OFF[m[1] + "/" + lid]; if (!id) continue; const fs = await GeoOff.at(id, g.x, g.y, /^c\d|com/.test(id) ? 3 : 0.01);
+      fs.forEach(f => res.push({ layerId: +lid, layerName: f.layer.name, attributes: f.attributes, geometry: toGeom(f) })); }
+    return { results: res };
+  }
+  const id = SVC_OFF[m[1] + "/" + m[2]]; if (!id) throw new Error("هذه الطبقة غير محفوظة");
+  if (!(await GeoOff.has(id))) throw new Error("ما نزّلت «" + GeoOff.BY[id].ar + "» على الهاتف بعد");
+  const conds = parseWhere(p.where), get = n => (conds.find(c => c[0] === n && c[1] === "eq") || [])[2];
+  let fs;
+  if (id === "pla" && get("VILLAGE_A") != null && get("Plot_NO") != null) fs = await GeoOff.byKey("pla", get("VILLAGE_A"), get("BLOCK_NO"), get("SUB_BLOCK_NO") || 0, get("Plot_NO"));
+  else if (id === "parR" && get("ParcelNumber") != null) fs = await GeoOff.byKey("parR", "", get("BlockNumber"), 0, get("ParcelNumber"));
+  else if (p.geometry) { const b = String(p.geometry).split(",").map(Number); fs = await GeoOff.query(id, b, 4000) || []; }
+  else if (/^(blkR|blkN|abc|com|stR|stS|nat|agri)$/.test(id)) fs = await GeoOff.scan(id, () => true, p.returnGeometry !== "true");
+  else throw new Error("البحث هذا بدو نت");
+  fs = fs.filter(f => condOk(f.attributes, conds));
+  if (p.returnDistinctValues === "true") { const flds = String(p.outFields || "").split(","), seen = new Set(), out = [];
+    fs.forEach(f => { const a = {}; flds.forEach(n => a[n] = f.attributes[n]); const k = JSON.stringify(a); if (!seen.has(k)) { seen.add(k); out.push({ attributes: a }); } }); return { features: out }; }
+  return { features: fs.map(f => Object.assign({ attributes: f.attributes }, p.returnGeometry === "true" && f.parts ? { geometry: toGeom(Object.assign(f, { layer: GeoOff.BY[id] })) } : {})) };
+}
+const rqOnline = rq;
+rq = async function (url, params) {
+  if (st.off) return offRq(url, params);
+  try { return await rqOnline(url, params); }
+  catch (e) {
+    if (!window.GeoOff || /token/i.test(e.message || "")) throw e;
+    try { const r = await offRq(url, params); if (!offNoted) { offNoted = true; msg("msgP", "جيومولج ما رد، فجبت النتيجة من النسخة المحفوظة على الهاتف 📦"); } return r; } catch (e2) { throw e; }
+  }
+};
+async function offInfo() {
+  if (!window.GeoOff) return;
+  const js = await GeoOff.jobs(), got = js.filter(j => j.got), done = js.filter(j => j.done).length;
+  $("#offInfo").textContent = got.length ? `محفوظ ${done} من ${js.length} طبقات كاملة` + (got.length > done ? ` (و${got.length - done} جزئياً)` : "") : "لسا ما نزّلت إشي. اكبس الزر تحت لتبدأ.";
+  return got.length;
+}
+$("#offMode").checked = !!st.off;
+$("#offMode").addEventListener("change", e => { st.off = e.target.checked; save(); applyLayers(); if (!st.off) offBadge(""); });
+(async () => { const n = await offInfo(); if (!navigator.onLine && n && !st.off) { st.off = true; save(); $("#offMode").checked = true; applyLayers(); } else if (st.off) applyLayers(); })();
 
 /* ---------- my location (GPS) ---------- */
 let meDot = null, meAcc = null;

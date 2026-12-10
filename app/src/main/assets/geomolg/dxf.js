@@ -66,9 +66,19 @@
     const all = P.geom.rings.flat(), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
     const b = [Math.min(...xs) - margin, Math.min(...ys) - margin, Math.max(...xs) + margin, Math.max(...ys) + margin];
     const u = REST + "ContourLines_02/MapServer/" + (step === 5 ? 1 : 0) + "/query?" + new URLSearchParams({ geometry: b.join(","), geometryType: "esriGeometryEnvelope", inSR: 28191, spatialRel: "esriSpatialRelIntersects", outFields: "ELEVATION", returnGeometry: "true", outSR: 28191, f: "json" });
-    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 40000);
-    const j = await fetch(u, { signal: ac.signal }).then(r => r.json()).finally(() => clearTimeout(t));
-    if (j.error) throw new Error(j.error.message || "خطأ من الخادم");
+    const offId = step === 5 ? "c5" : "c1";
+    const offline = async () => {   // من النسخة المحفوظة على الهاتف
+      if (!window.GeoOff || !(await GeoOff.has(offId))) return null;
+      const fs = await GeoOff.query(offId, b, 4000) || [];
+      return fs.map(f => ({ z: parseFloat(String(f.attributes.ELEVATION).replace(/[^\d.\-]/g, "")), paths: f.parts.flatMap(pt => clip(pt, b)) })).filter(c => isFinite(c.z) && c.paths.length);
+    };
+    if (typeof st !== "undefined" && st.off) { const r = await offline(); if (r) return r; throw new Error("الكنتور مش منزّل على الهاتف"); }
+    let j;
+    try {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 40000);
+      j = await fetch(u, { signal: ac.signal }).then(r => r.json()).finally(() => clearTimeout(t));
+      if (j.error) throw new Error(j.error.message || "خطأ من الخادم");
+    } catch (e) { const r = await offline(); if (r) return r; throw e; }
     return (j.features || []).map(f => ({ z: parseFloat(String(f.attributes.ELEVATION).replace(/[^\d.\-]/g, "")), paths: (f.geometry.paths || []).flatMap(pt => clip(pt, b)) })).filter(c => isFinite(c.z) && c.paths.length);
   }
   window.exportDXF = async function (sys, btn) {

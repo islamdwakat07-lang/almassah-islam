@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-tool="split">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>شاشتين</title>
+<link rel="stylesheet" href="../ifraz/fonts.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#062b1a;font:14px "IBM Plex Sans Arabic",Tahoma,sans-serif}
+#wrap{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);display:flex;flex-direction:column}
+#wrap.row{flex-direction:row-reverse}
+.pane{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff;overflow:hidden}
+.pane.act .ph{box-shadow:inset 0 -3px 0 #e6c35f}
+.ph{flex:none;height:40px;display:flex;align-items:center;gap:5px;padding:0 6px;background:linear-gradient(180deg,#155a3a,#0c3b26);color:#f3dc93}
+.ph .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00;font-weight:800;font-size:13px}
+.ph select{flex:1;min-width:0;height:30px;border:1px solid #c99a2e;border-radius:9px;background:#fffcf3;color:#0c3b26;font:700 13.5px "IBM Plex Sans Arabic";padding:0 6px}
+.ph button{flex:none;width:32px;height:30px;border:0;border-radius:9px;background:rgba(255,246,214,.14);color:#f3dc93;font-size:16px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(230,195,95,.4)}
+.ph button:active{transform:scale(.94)}
+iframe{flex:1;width:100%;border:0;min-height:0;background:#fffaf0}
+#div{flex:none;position:relative;z-index:5;background:linear-gradient(90deg,#8a6514,#e6c35f,#8a6514);touch-action:none;display:grid;place-items:center;cursor:row-resize}
+#wrap:not(.row) #div{height:16px}
+#wrap.row #div{width:16px;cursor:col-resize;background:linear-gradient(180deg,#8a6514,#e6c35f,#8a6514)}
+#div i{display:block;width:46px;height:5px;border-radius:9px;background:#062b1a;opacity:.7}
+#wrap.row #div i{width:5px;height:46px}
+#div.drag{filter:brightness(1.2)}
+.cover{position:absolute;inset:40px 0 0 0;z-index:3;display:none}
+body.dragging .cover{display:block}
+#top{position:fixed;z-index:20;left:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
+#top button,#top a{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;font-size:18px;text-decoration:none;background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00;box-shadow:0 0 0 1.5px #8a6514,0 4px 10px rgba(0,0,0,.45);cursor:pointer}
+body.max .pane.hid{display:none}
+body.max #div{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <section class="pane" id="p1"><div class="ph"><button id="home" title="الرئيسية">🏠</button><button id="swap" title="بدّل الشاشتين">⇅</button><button id="orient" title="فوق بعض / جنب بعض">⇆</button><span class="n">1</span><select></select><button data-a="max" title="كبّر هاي الشاشة">⤢</button><button data-a="reload" title="إعادة تحميل">⟳</button></div><iframe allow="camera;microphone;geolocation;clipboard-write"></iframe><div class="cover"></div></section>
+  <div id="div" title="اسحب لتغيّر الحجم · ضغطتين = نص بنص"><i></i></div>
+  <section class="pane" id="p2"><div class="ph"><span class="n">2</span><select></select><button data-a="max" title="كبّر هاي الشاشة">⤢</button><button data-a="reload" title="إعادة تحميل">⟳</button></div><iframe allow="camera;microphone;geolocation;clipboard-write"></iframe><div class="cover"></div></section>
+</div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+/* الأدوات اللي بتنفتح جوّا الشاشتين */
+const TOOLS = [
+  ["geomolg/index.html", "GEO إسلام"], ["govmap/index.html", "GOV إسلام"], ["madani/index.html", "فحص الأرض"], ["notes/index.html", "دفتر العمل"],
+  ["pdfview/index.html", "قارئ PDF"], ["cadtools/index.html", "أدوات أوتوكاد المباشرة"], ["cad/index.html", "أوتوكاد (عارض)"], ["jarf/index.html", "حاسبة الجرف"],
+  ["mesaha/index.html", "حسابات دائرة المساحة"], ["meel/index.html", "حاسبة الميل"], ["khanzira/index.html", "الخنزيرة"], ["ifraz/index.html", "الإفراز"],
+  ["fanni/index.html", "تصميم الإفراز الفني"], ["level/index.html", "دفتر الليفل"], ["index.html", "حاسب الكواشين"], ["mohami/index.html", "مكتبة المحامي"],
+  ["go/index.html", "الطريق إلى الموقع"], ["convert/index.html", "تحويل صيغة"], ["scanner/index.html", "سكانر"], ["compass/index.html", "البوصلة والقبلة"],
+  ["hebrew/index.html", "الحروف العبرية"], ["quran/index.html", "المصحف الشريف"], ["geooff/index.html", "جيومولج بدون نت"]
+];
+let S = { a: "geomolg/index.html", b: "notes/index.html", r: .5, row: null, max: 0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem("split-v1") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("split-v1", JSON.stringify(S)); } catch (e) {} };
+const prm = new URLSearchParams(location.search); if (prm.get("a")) S.a = prm.get("a"); if (prm.get("b")) S.b = prm.get("b");
+const panes = [$("#p1"), $("#p2")], key = i => i ? "b" : "a";
+let act = 0;
+function setAct(i) { act = i; panes.forEach((p, k) => p.classList.toggle("act", k === i)); }
+function fill(i) {
+  const p = panes[i], sel = p.querySelector("select"), cur = S[key(i)];
+  sel.innerHTML = TOOLS.map(([u, n]) => `<option value="${u}">${n}</option>`).join("") + (TOOLS.some(t => t[0] === cur) ? "" : `<option value="${cur}">صفحة ثانية</option>`);
+  sel.value = cur;
+}
+function load(i, url) {
+  S[key(i)] = url; save(); fill(i);
+  const f = panes[i].querySelector("iframe"); f.src = "../" + url;
+}
+/* لما تتنقل جوّا الشاشة (مثلاً من الرئيسية لأداة) بنحفظ الصفحة */
+panes.forEach((p, i) => {
+  const f = p.querySelector("iframe");
+  f.addEventListener("load", () => {
+    try {
+      const w = f.contentWindow, path = w.location.pathname.replace(/^.*\/assets\//, "").replace(/^\//, "");
+      if (path && path !== "split/index.html") { S[key(i)] = path + (w.location.hash || ""); save(); fill(i); }
+      if (path === "split/index.html") { f.src = "../home.html"; return; }   // ما بنفتح شاشتين جوّا شاشة
+      w.document.addEventListener("pointerdown", () => setAct(i), true);
+      w.addEventListener("focus", () => setAct(i));
+    } catch (e) {}
+  });
+  p.querySelector("select").onchange = e => load(i, e.target.value);
+  p.querySelector("[data-a=reload]").onclick = () => { try { p.querySelector("iframe").contentWindow.location.reload(); } catch (e) { load(i, S[key(i)]); } };
+  p.querySelector("[data-a=max]").onclick = () => { S.max = S.max === i + 1 ? 0 : i + 1; save(); layout(); };
+  p.addEventListener("pointerdown", () => setAct(i));
+});
+/* الترتيب: بالطول فوق بعض، وبالعرض جنب بعض (أو حسب اختيارك) */
+function isRow() { return S.row == null ? innerWidth > innerHeight : !!S.row; }
+function layout() {
+  const row = isRow(); $("#wrap").classList.toggle("row", row);
+  document.body.classList.toggle("max", !!S.max);
+  panes.forEach((p, k) => { p.classList.toggle("hid", !!S.max && S.max !== k + 1); p.style.flex = S.max ? "1 1 0" : (k ? (1 - S.r) : S.r) + " 1 0"; });
+  panes.forEach((p, k) => p.querySelector("[data-a=max]").textContent = S.max === k + 1 ? "⤡" : "⤢");
+}
+window.addEventListener("resize", layout);
+/* سحب الفاصل */
+const dv = $("#div"); let drag = null, lastTap = 0;
+dv.addEventListener("pointerdown", e => {
+  const now = Date.now(); if (now - lastTap < 320) { S.r = .5; save(); layout(); lastTap = 0; return; } lastTap = now;
+  dv.setPointerCapture(e.pointerId); drag = { id: e.pointerId }; dv.classList.add("drag"); document.body.classList.add("dragging");
+});
+dv.addEventListener("pointermove", e => {
+  if (!drag) return; const R = $("#wrap").getBoundingClientRect(), row = isRow();
+  let r = row ? (R.right - e.clientX) / R.width : (e.clientY - R.top) / R.height;   // جنب بعض: الشاشة 1 عاليمين
+  S.r = Math.max(.15, Math.min(.85, r)); layout();
+});
+const end = () => { if (!drag) return; drag = null; dv.classList.remove("drag"); document.body.classList.remove("dragging"); save(); };
+dv.addEventListener("pointerup", end); dv.addEventListener("pointercancel", end);
+$("#home").onclick = () => { location.href = "../home.html"; };
+$("#swap").onclick = () => { [S.a, S.b] = [S.b, S.a]; S.r = 1 - S.r; save(); load(0, S.a); load(1, S.b); layout(); };
+$("#orient").onclick = () => { S.row = !isRow(); save(); layout(); };
+/* زر الرجوع بالهاتف: بيروح للشاشة اللي كنت تشتغل عليها */
+window.__back = () => {
+  if (S.max) { S.max = 0; save(); layout(); return 1; }
+  try { const w = panes[act].querySelector("iframe").contentWindow; if (w.__back && w.__back()) return 1; } catch (e) {}
+  return 0;
+};
+fill(0); fill(1); load(0, S.a); load(1, S.b); setAct(0); layout();
+</script>
+</body>
+</html>

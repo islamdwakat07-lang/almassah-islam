@@ -29,6 +29,13 @@ body.dragging .cover{display:block}
 #top{position:fixed;z-index:20;left:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
 #top button,#top a{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;font-size:18px;text-decoration:none;background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00;box-shadow:0 0 0 1.5px #8a6514,0 4px 10px rgba(0,0,0,.45);cursor:pointer}
 body.max .pane.hid{display:none}
+.pick{position:absolute;inset:40px 0 0 0;z-index:4;overflow:auto;background:#fffaf0;padding:10px 10px 20px}
+.pick h4{margin:2px 0 8px;font:800 15px "IBM Plex Sans Arabic";color:#0c3b26;text-align:center}
+.pick .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px}
+.pick button{border:1.5px solid #e2cf98;border-radius:12px;background:#fffcf3;padding:8px 4px;font:700 12.5px "IBM Plex Sans Arabic";color:#0c3b26;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.3}
+.pick button span{font-size:22px}
+.pick button:active{background:#fff1b8}
+.pick .last{display:block;width:100%;margin:0 0 8px;border:0;border-radius:12px;padding:9px;background:linear-gradient(180deg,#fff1b8,#e6c35f);color:#4a2e00;font:800 13px "IBM Plex Sans Arabic";box-shadow:0 0 0 1px #c99a2e;flex-direction:row;justify-content:center}
 body.max #div{display:none}
 </style>
 </head>
@@ -43,27 +50,41 @@ body.max #div{display:none}
 const $ = s => document.querySelector(s);
 /* الأدوات اللي بتنفتح جوّا الشاشتين */
 const TOOLS = [
-  ["geomolg/index.html", "GEO إسلام"], ["govmap/index.html", "GOV إسلام"], ["madani/index.html", "فحص الأرض"], ["notes/index.html", "دفتر العمل"],
-  ["pdfview/index.html", "قارئ PDF"], ["cadtools/index.html", "أدوات أوتوكاد المباشرة"], ["cad/index.html", "أوتوكاد (عارض)"], ["jarf/index.html", "حاسبة الجرف"],
-  ["mesaha/index.html", "حسابات دائرة المساحة"], ["meel/index.html", "حاسبة الميل"], ["khanzira/index.html", "الخنزيرة"], ["ifraz/index.html", "الإفراز"],
-  ["fanni/index.html", "تصميم الإفراز الفني"], ["level/index.html", "دفتر الليفل"], ["index.html", "حاسب الكواشين"], ["mohami/index.html", "مكتبة المحامي"],
-  ["go/index.html", "الطريق إلى الموقع"], ["convert/index.html", "تحويل صيغة"], ["scanner/index.html", "سكانر"], ["compass/index.html", "البوصلة والقبلة"],
-  ["hebrew/index.html", "الحروف العبرية"], ["quran/index.html", "المصحف الشريف"], ["geooff/index.html", "جيومولج بدون نت"]
+  ["madani/index.html", "فحص الأرض", "🗺️"], ["govmap/index.html", "GOV إسلام", "📍"], ["geomolg/index.html", "GEO إسلام", "🛰️"], ["jarf/index.html", "حاسبة الجرف", "🚜"],
+  ["mohami/index.html", "مكتبة المحامي", "⚖️"], ["mesaha/index.html", "حسابات دائرة المساحة", "📐"], ["meel/index.html", "حاسبة الميل", "📈"], ["khanzira/index.html", "الخنزيرة", "🪵"],
+  ["ifraz/index.html", "الإفراز", "🧩"], ["fanni/index.html", "تصميم الإفراز الفني", "🖨️"], ["level/index.html", "دفتر الليفل", "📏"], ["index.html", "حاسب الكواشين", "📜"],
+  ["cadtools/index.html", "أدوات أوتوكاد المباشرة", "📐"], ["cad/index.html", "أوتوكاد", "🅰️"], ["notes/index.html", "دفتر العمل", "📒"], ["pdfview/index.html", "قارئ PDF", "📖"],
+  ["scanner/index.html", "سكانر", "📷"], ["convert/index.html", "تحويل صيغة", "🔄"], ["go/index.html", "الطريق", "🚗"], ["compass/index.html", "البوصلة والقبلة", "🧭"],
+  ["hebrew/index.html", "الحروف العبرية", "א"], ["quran/index.html", "المصحف الشريف", "📗"], ["geooff/index.html", "جيومولج بدون نت", "📦"]
 ];
-let S = { a: "geomolg/index.html", b: "notes/index.html", r: .5, row: null, max: 0 };
+let S = { a: "", b: "", r: .5, row: null, max: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem("split-v1") || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem("split-v1", JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { localStorage.setItem("split-v1", JSON.stringify(Object.assign({}, S, { a: S.a || (typeof LAST !== 'undefined' ? LAST.a : ''), b: S.b || (typeof LAST !== 'undefined' ? LAST.b : '') }))); } catch (e) {} };
+const LAST = { a: S.a, b: S.b };   // آخر اختيار، بس كاقتراح
+S.a = ""; S.b = "";                   // كل مرة بتفتح: إنت بتختار الشاشتين
 const prm = new URLSearchParams(location.search); if (prm.get("a")) S.a = prm.get("a"); if (prm.get("b")) S.b = prm.get("b");
+const nameOf = u => (TOOLS.find(t => t[0] === u) || [, "صفحة"])[1];
 const panes = [$("#p1"), $("#p2")], key = i => i ? "b" : "a";
 let act = 0;
 function setAct(i) { act = i; panes.forEach((p, k) => p.classList.toggle("act", k === i)); }
 function fill(i) {
   const p = panes[i], sel = p.querySelector("select"), cur = S[key(i)];
-  sel.innerHTML = TOOLS.map(([u, n]) => `<option value="${u}">${n}</option>`).join("") + (TOOLS.some(t => t[0] === cur) ? "" : `<option value="${cur}">صفحة ثانية</option>`);
-  sel.value = cur;
+  sel.innerHTML = `<option value="">— اختار شو بدك بهاي الشاشة —</option>` + TOOLS.map(([u, n]) => `<option value="${u}">${n}</option>`).join("") + (!cur || TOOLS.some(t => t[0] === cur) ? "" : `<option value="${cur}">صفحة ثانية</option>`);
+  sel.value = cur || "";
+}
+function picker(i) {   // شبكة الأدوات جوّا الشاشة لحد ما تختار
+  const p = panes[i]; let g = p.querySelector(".pick");
+  if (!g) { g = document.createElement("div"); g.className = "pick"; p.appendChild(g); }
+  const last = LAST[key(i)];
+  g.innerHTML = `<h4>الشاشة ${i + 1}: شو بدك تفتح هون؟</h4>` + (last ? `<button class="last" data-u="${last}">↺ آخر مرة: ${nameOf(last)}</button>` : "") +
+    `<div class="g">${TOOLS.map(([u, n, ic]) => `<button data-u="${u}"><span>${ic}</span>${n}</button>`).join("")}</div>`;
+  g.querySelectorAll("button[data-u]").forEach(b => b.onclick = () => load(i, b.dataset.u));
+  g.hidden = false; p.querySelector("iframe").src = "about:blank";
 }
 function load(i, url) {
-  S[key(i)] = url; save(); fill(i);
+  if (!url) { S[key(i)] = ""; fill(i); picker(i); return; }
+  S[key(i)] = url; LAST[key(i)] = url; save(); fill(i);
+  const g = panes[i].querySelector(".pick"); if (g) g.hidden = true;
   const f = panes[i].querySelector("iframe"); f.src = "../" + url;
 }
 /* لما تتنقل جوّا الشاشة (مثلاً من الرئيسية لأداة) بنحفظ الصفحة */
@@ -71,6 +92,7 @@ panes.forEach((p, i) => {
   const f = p.querySelector("iframe");
   f.addEventListener("load", () => {
     try {
+      if (f.src === "about:blank" || !S[key(i)]) return;
       const w = f.contentWindow, path = w.location.pathname.replace(/^.*\/assets\//, "").replace(/^\//, "");
       if (path && path !== "split/index.html") { S[key(i)] = path + (w.location.hash || ""); save(); fill(i); }
       if (path === "split/index.html") { f.src = "../home.html"; return; }   // ما بنفتح شاشتين جوّا شاشة
@@ -106,7 +128,7 @@ dv.addEventListener("pointermove", e => {
 const end = () => { if (!drag) return; drag = null; dv.classList.remove("drag"); document.body.classList.remove("dragging"); save(); };
 dv.addEventListener("pointerup", end); dv.addEventListener("pointercancel", end);
 $("#home").onclick = () => { location.href = "../home.html"; };
-$("#swap").onclick = () => { [S.a, S.b] = [S.b, S.a]; S.r = 1 - S.r; save(); load(0, S.a); load(1, S.b); layout(); };
+$("#swap").onclick = () => { [S.a, S.b] = [S.b, S.a]; [LAST.a, LAST.b] = [LAST.b, LAST.a]; S.r = 1 - S.r; save(); load(0, S.a); load(1, S.b); layout(); };
 $("#orient").onclick = () => { S.row = !isRow(); save(); layout(); };
 /* زر الرجوع بالهاتف: بيروح للشاشة اللي كنت تشتغل عليها */
 window.__back = () => {

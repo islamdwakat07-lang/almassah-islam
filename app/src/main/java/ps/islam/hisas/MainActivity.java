@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
     private String geoOrigin;
 
     private WebView web;
+    private AwraqHelper aw;
     private ValueCallback<Uri[]> fileCallback;
     private Uri cameraUri;
     private String voiceId;
@@ -96,12 +97,14 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setGeolocationEnabled(true);
 
+        aw = new AwraqHelper(this, web);
         sharedDir = new File(getCacheDir(), "shared");
         sharedDir.mkdirs();
         cleanShared();
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .addPathHandler("/shared/", new WebViewAssetLoader.InternalStoragePathHandler(this, sharedDir))
+                .addPathHandler("/picked/", new WebViewAssetLoader.InternalStoragePathHandler(this, new File(getCacheDir(), "picked")))
                 .build();
 
         web.setWebViewClient(new WebViewClient() {
@@ -122,7 +125,7 @@ public class MainActivity extends Activity {
                     // «أوراق المواطنين» تعمل في شاشة خاصة بها (كاميرا، ماسح، PDF، إرسال)
                     String path = u.getPath();
                     if (path != null && path.startsWith("/assets/unzip")) { startActivity(new Intent(MainActivity.this, com.islam.unzip.UnzipActivity.class)); return true; }
-                    if (path != null && path.startsWith("/assets/awraq/")) { Intent ai = new Intent(MainActivity.this, AwraqActivity.class); ai.putExtra("url", u.toString()); startActivity(ai); return true; }
+                    if (path != null && path.startsWith("/assets/awraq/") && request.isForMainFrame()) { Intent ai = new Intent(MainActivity.this, AwraqActivity.class); ai.putExtra("url", u.toString()); startActivity(ai); return true; }
                     return false;
                 }
                 if (MapActivity.isGovmap(u)) { openMapActivity(u.toString()); return true; }
@@ -331,6 +334,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (aw != null && aw.handle(requestCode, resultCode, data)) return;
 
         if (requestCode == REQ_FILE) {
             if (fileCallback == null) return;
@@ -432,6 +436,21 @@ public class MainActivity extends Activity {
     /* ---------- JavaScript bridge ---------- */
 
     private class Bridge {
+
+        /* «أوراق المواطنين» جوّا الشاشة الرئيسية (وضع شاشتين) */
+        @JavascriptInterface public void pickImages() { aw.pickImages(); }
+        @JavascriptInterface public void takePhoto() { aw.takePhoto(); }
+        @JavascriptInterface public void pickPdf() { aw.pickPdf(); }
+        @JavascriptInterface public void scanDocs() { aw.scanDocs(); }
+        @JavascriptInterface public String takePending() { return aw.takePending(); }
+        @JavascriptInterface public void cleanupPicked(String json) { aw.cleanupPicked(json); }
+        @JavascriptInterface public void shareReset() { aw.shareReset(); }
+        @JavascriptInterface public boolean shareAdd(String b64, String name) { return aw.shareAdd(b64, name); }
+        @JavascriptInterface public void shareSendAll(String title) { aw.shareSendAll(title); }
+        @JavascriptInterface public void shareFile(String b64, String name, String mime) { aw.shareFile(b64, name, mime); }
+        @JavascriptInterface public void startSpeech(String id) { aw.startSpeech(id); }
+        @JavascriptInterface public void close() { js("window.__awraqClose && __awraqClose()"); }
+        @JavascriptInterface public void openUrl(String url) { runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } }); }
 
         /* الماسح الضوئي: صفحة واحدة أو دفعة صفحات */
         @JavascriptInterface

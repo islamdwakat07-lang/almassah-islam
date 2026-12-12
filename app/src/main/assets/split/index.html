@@ -51,7 +51,7 @@ const $ = s => document.querySelector(s);
 /* الأدوات اللي بتنفتح جوّا الشاشتين */
 const TOOLS = [
   ["madani/index.html", "فحص الأرض", "🗺️"], ["govmap/index.html", "GOV إسلام", "📍"], ["geomolg/index.html", "GEO إسلام", "🛰️"], ["jarf/index.html", "حاسبة الجرف", "🚜"],
-  ["mohami/index.html", "مكتبة المحامي", "⚖️"], ["mesaha/index.html", "حسابات دائرة المساحة", "📐"], ["meel/index.html", "حاسبة الميل", "📈"], ["khanzira/index.html", "الخنزيرة", "🪵"],
+  ["awraq/index.html", "أوراق المواطنين", "🗂️"], ["awraq/index.html#ledger", "السجل المالي", "💰"], ["mohami/index.html", "مكتبة المحامي", "⚖️"], ["mesaha/index.html", "حسابات دائرة المساحة", "📐"], ["meel/index.html", "حاسبة الميل", "📈"], ["khanzira/index.html", "الخنزيرة", "🪵"],
   ["ifraz/index.html", "الإفراز", "🧩"], ["fanni/index.html", "تصميم الإفراز الفني", "🖨️"], ["level/index.html", "دفتر الليفل", "📏"], ["index.html", "حاسب الكواشين", "📜"],
   ["cadtools/index.html", "أدوات أوتوكاد المباشرة", "📐"], ["cad/index.html", "أوتوكاد", "🅰️"], ["notes/index.html", "دفتر العمل", "📒"], ["pdfview/index.html", "قارئ PDF", "📖"],
   ["scanner/index.html", "سكانر", "📷"], ["convert/index.html", "تحويل صيغة", "🔄"], ["go/index.html", "الطريق", "🚗"], ["compass/index.html", "البوصلة والقبلة", "🧭"],
@@ -130,10 +130,16 @@ dv.addEventListener("pointerup", end); dv.addEventListener("pointercancel", end)
 $("#home").onclick = () => { location.href = "../home.html"; };
 $("#swap").onclick = () => { [S.a, S.b] = [S.b, S.a]; [LAST.a, LAST.b] = [LAST.b, LAST.a]; S.r = 1 - S.r; save(); load(0, S.a); load(1, S.b); layout(); };
 $("#orient").onclick = () => { S.row = !isRow(); save(); layout(); };
+/* ردود الأندرويد لأوراق المواطنين بتوصل هون (للنافذة الرئيسية)، فبنوصّلها للشاشة اللي فيها الأوراق */
+function fwd(name, args) {   // للشاشتين: كل شاشة بتاخذ الرد إذا إلها (الطلبات إلها أرقام)
+  let r; for (const k of [act, 1 - act]) { try { const w = panes[k].querySelector("iframe").contentWindow; if (w && typeof w[name] === "function") { const v = w[name].apply(w, args); if (r === undefined) r = v; } } catch (e) {} } return r;
+}
+["checkNativeFiles", "nativeBusy", "onNativeSpeech", "onNativeVoice", "onNativeVoiceError", "onNativeHttp", "onScanned", "govPrintImg", "onSharedFiles"].forEach(n => { window[n] = (...a) => fwd(n, a); });
+window.__awraqClose = () => { load(act, ""); };
 /* زر الرجوع بالهاتف: بيروح للشاشة اللي كنت تشتغل عليها */
 window.__back = () => {
   if (S.max) { S.max = 0; save(); layout(); return 1; }
-  try { const w = panes[act].querySelector("iframe").contentWindow; if (w.__back && w.__back()) return 1; } catch (e) {}
+  try { const w = panes[act].querySelector("iframe").contentWindow; if (w.__back && w.__back()) return 1; if (w.appBack && w.appBack()) return 1; } catch (e) {}
   return 0;
 };
 fill(0); fill(1); load(0, S.a); load(1, S.b); setAct(0); layout();

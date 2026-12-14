@@ -64,6 +64,27 @@ fieldset{border:0;background:#fffdf6;border-radius:16px;padding:10px 12px 12px;m
 .ghost{background:#fffdf6;color:#8a1f2d;box-shadow:inset 0 0 0 1.5px #d9a9af}
 .hint{font-size:12.5px;color:var(--am-muted);margin:6px 2px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2a22;color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:99;max-width:90vw;text-align:center}
+@font-face{font-family:SgRuqaa;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2)}
+@font-face{font-family:SgNastaliq;src:url(fonts/noto-nastaliq-urdu-arabic-400-normal.woff2)}
+@font-face{font-family:SgLateef;src:url(fonts/lateef-arabic-400-normal.woff2)}
+@font-face{font-family:SgMarhey;src:url(fonts/marhey-arabic-400-normal.woff2)}
+@font-face{font-family:SgVibes;src:url(fonts/great-vibes-latin-400-normal.woff2)}
+@font-face{font-family:SgDancing;src:url(fonts/dancing-script-latin-700-normal.woff2)}
+.sigbox{color:#1b3c94}.sigbox input[type=checkbox]{accent-color:#1b3c94}.sigbox input[type=range]{accent-color:#1b3c94}
+.sgbtns{display:flex;gap:6px;flex-basis:100%}.sgbtns button{flex:1;border:0;border-radius:11px;padding:9px 6px;font:700 13.5px "IBM Plex Sans Arabic";background:#e8eefc;color:#1b3c94;box-shadow:inset 0 0 0 1.5px #b9c7ef;cursor:pointer}
+.sig-ov{position:absolute;touch-action:none;cursor:grab;outline:1.5px dashed rgba(27,60,148,.55);outline-offset:2px;border-radius:4px;user-select:none;-webkit-user-drag:none}
+.modal[hidden]{display:none!important}
+.modal{position:fixed;inset:0;z-index:120;background:rgba(10,20,40,.55);display:flex;align-items:flex-end;justify-content:center}
+.modal .sh{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:#fffdf6;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.modal h3{margin:0 0 8px;font:700 17px "IBM Plex Sans Arabic";color:#1b3c94}
+.modal input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid #d7c79c;border-radius:12px;padding:10px;font:15px "IBM Plex Sans Arabic";margin-bottom:8px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sgrid button{border:1.5px solid #d7dcef;border-radius:12px;background:#fff;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11.5px "IBM Plex Sans Arabic";color:#5d6458}
+.sgrid button img{width:100%;height:auto;display:block}
+.sgrid button:active,.sgrid button.on{border-color:#1b3c94;background:#eef2ff}
+#padCv{width:100%;height:240px;background:#fff;border:1.5px dashed #9fb0e0;border-radius:12px;touch-action:none;display:block}
+.mrow{display:flex;gap:8px;margin-top:10px}.mrow button{flex:1;border:0;border-radius:12px;padding:11px;font:700 15px "IBM Plex Sans Arabic";cursor:pointer}
+.mrow .ok{background:#1b3c94;color:#fff}.mrow .no{background:#eef0f6;color:#333}
 </style>
 </head>
 <body>
@@ -81,11 +102,19 @@ fieldset{border:0;background:#fffdf6;border-radius:16px;padding:10px 12px 12px;m
     <form id="form" onsubmit="return false"></form>
     <div class="prevh"><b>المعاينة</b><small id="pgInfo"></small></div>
     <div class="stampbox"><label><input type="checkbox" id="stOn"> 🔏 إضافة الختم على الملف</label><div class="sz" id="stSzBox">الحجم <input type="range" id="stSz" min="100" max="300" step="5"></div><small id="stHint">اسحب الختم بإصبعك على المعاينة لمكانه، وبيطلع بنفس المكان بالـ PDF.</small></div>
+    <div class="stampbox sigbox"><label><input type="checkbox" id="sgOn"> ✍️ إضافة توقيع على الملف</label><div class="sz" id="sgSzBox">الحجم <input type="range" id="sgSz" min="70" max="320" step="5"></div>
+      <div class="sgbtns" id="sgBtns"><button type="button" id="sgDraw">✍️ وقّع بإصبعك</button><button type="button" id="sgFonts">🖋 توقيع بخطوط مختلفة</button></div>
+      <small id="sgHint">اسحب التوقيع بإصبعك على المعاينة لمكانه، وبيطلع بنفس المكان بالـ PDF.</small></div>
     <div id="prev"></div>
     <div class="acts"><button class="go" id="bPdf">📄 حفظ وإرسال PDF</button><button class="ghost" id="bClear">تفريغ الخانات</button></div>
   </section>
 </main>
 <div id="toast" hidden></div>
+<div class="modal" id="mPad" hidden><div class="sh"><h3>✍️ وقّع هون بإصبعك</h3><canvas id="padCv"></canvas>
+  <div class="mrow"><button class="ok" id="padOk">✔️ اعتمد التوقيع</button><button class="no" id="padClr">🧽 امسح</button><button class="no" id="padNo">إلغاء</button></div></div></div>
+<div class="modal" id="mFonts" hidden><div class="sh"><h3>🖋 اختار شكل التوقيع</h3>
+  <input type="text" id="sgName" placeholder="الاسم بالعربي"><input type="text" id="sgNameEn" placeholder="الاسم بالإنجليزي (اختياري) Name" dir="ltr">
+  <div class="sgrid" id="sgGrid"></div><div class="mrow"><button class="no" id="fontsNo">إغلاق</button></div></div></div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -166,6 +195,7 @@ const ICONS = {
   swap: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>',
   doc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>',
   clip: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>',
+  leaf: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></svg>',
   money: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z"/></svg>'
 };
 const DOCS = [
@@ -195,6 +225,11 @@ const DOCS = [
     fields: [
       ["g", "مقدّم الإقرار"], ["n", "اسم مقدّم الإقرار"], ["i", "رقم الهوية", { num: 1 }],
       ["g", "الأرض"], ["2", ["qit", "رقم القطعة"], ["hawd", "رقم الحوض", { num: 1 }]], ["town", "اسم القرية"], ["req", "رقم طلب المعلومات (اختياري)"],
+      ["date", "التاريخ", { date: 1 }]
+    ] },
+  { id: "taahud", title: "تعهد زراعي", sub: "كتاب تعهد · نظام ٣ (ج) · رخصة بناء زراعي", icon: "leaf", bg: "#e8f5e9", fg: "#2e7d32", file: "تعهد زراعي",
+    fields: [
+      ["g", "المستدعون"], ["n", "اسم المستدعي / المستدعين", { area: 1, ph: "اسم واحد أو أكثر" }],
       ["date", "التاريخ", { date: 1 }]
     ] },
   { id: "receipt", title: "إقرار استلام مبلغ", sub: "مبلغ مستلم مع التفقيط", icon: "money", bg: "#e0f2f1", fg: "#00695c", file: "اقرار استلام مبلغ",
@@ -265,6 +300,35 @@ const RENDER = {
       t(" على القطعة المذكورة أعلاه إلى دائرة التنظيم، هي قطعة لا يوجد عليها مصادرة حسب أمر قائد عسكري صدر بموجب صلاحياته بناء على نظام رقم 119 من أنظمة الدفاع (حالة الطوارئ) 1945، كما اقر أنه لم تتم مصادرة أي بناء قائم أو كان قائماً على الأرض المذكورة أعلاه.")]);
     D.y += 40; D.stampY = D.y + 4; D.stampSide = "right"; D.lr("مقدم الطلب: " + (d.n ? d.n : DOTS), "التاريخ: " + v(d.date, "......../......../............"), 12);
     D.y += 10; D.lr("التوقيع: " + DOTS, "", 12);
+    return D;
+  },
+  taahud(d, S) {
+    const D = Doc(S, { fs: 12, lh: 1.78, margin: 46 }); let g = D.g;
+    D.y += 6; D.center("(نظام ٣ (ج))", 14, 700, 1.6);
+    D.font(700, 14); const tw = g.measureText("كتاب تعهد").width; D.center("كتاب تعهد", 14, 700, 1.5); ul(g, PW / 2 - tw / 2, PW / 2 + tw / 2, D.y - 14 * 1.5 + 14, 14); D.y += 14;
+    const t = x => ({ t: x });
+    const lead = (lab, txt) => { D.para([t(lab + " " + txt)]); D.y += 2; };
+    lead("بما انه:", "توجهنا للجنة الفرعية للتنظيم والترخيص لمجلس التنظيم العالي (فيما يلي- \"اللجنة\") بطلب للحصول على رخصة بناء زراعي، كتعريفها بأنظمة تنظيم المدن، القرى والمباني (ترخيص بناء زراعي) (يهودا والسامرة)، ٥٧٧٢ – ٢٠١٢ (فيما يلي: \"الأنظمة\")");
+    lead("وبما أنه:", "معلوما لنا أنه وفق تعليمات الأنظمة، يحق للجنة، وفق تحكيم عقلها، المصادقة على رخصة بناء زراعي بواسطة مصادقة مخطط ملائم، كالمذكور بالنظام ٣ لهذه الأنظمة،");
+    lead("ولذلك:", "فإننا نصرح، نصادق ونتعهد بهذا ما يلي:");
+    const items = [
+      "المقدمة لكتاب التعهد هذا تعتبر جزء لا يتجزأ منه.",
+      "تعليمات الأنظمة معلومة لنا، ونعلم انه بموجب تعليماتها بحال وتقرر اللجنة المصادقة على الرخصة موضوع طلبنا، يحق للجنة تحديد مدة سريان الرخصة وإلغاء رخصة صادقت عليها، إذا تبين بان احد الشروط لمنح الرخصة لم يتوفر بعد أو لأسباب خاصة تكون.",
+      "نتعهد بهذا بفك، هدم وإخلاء المبنى الزراعي المقام بالرخصة ووفق هذه الأنظمة، بحالة إلغاء الرخصة، انتهاء سريانها أو لم يتوفر احد الشروط أو أكثر من الشروط لمنح الرخصة. هذا، خلال فترة لا تزيد على أسبوع، من يوم انتهاء سريان الرخصة، وبشرط أن اللجنة لم تحدد غير ذلك.",
+      "معلوما لنا، بحالة لم تنفذ تعهداتنا، من الممكن أن تقوم السلطات باتخاذ أي إجراء الذي تعتبره مناسبا، بما في ذلك فتح لإجراء تفتيش بموجب المادة ٣٨ لقانون تنظيم المدن، القرى والمباني، رقم ٧٩ لسنة ١٩٦٦، بما في ذلك إصدار أمر نهائي لوقف العمل والهدم بموجب هذه المادة. بهذه الحالة، نعلم، بأنه يتوجب علينا تطبيق تعليمات الأمر النهائي لإيقاف العمل والهدم، ونتعهد بهذا بفعل ذلك، وإذا اضطرت السلطات القيام بذلك بدلنا ندان بكل المصاريف الناتجة.",
+      "دون المس بما ذكر أعلاه، نتعهد بهذا بتعويض اللجنة، السلطة المحلية، الإدارة المدنية، قائد قوات جيش الدفاع الإسرائيلي بمنطقة يهودا والسامرة وكل من يعمل باسمهم أو من قبلهم جراء كل ضرر و/أو خسارة و/أو بمصاريف التي تتسبب لهم، بما في ذلك ودون المس من كل ما ذكر أعلاه، كل مبلغ الذي يضطروا لتحمله بسببنا و/أو تجاه بدلائنا وفق القانون وتشريعات الأمن، فيما يتعلق بكتاب تعهدنا هذا أو بما يتعلق بمخالفة تعهداتنا وفق كتاب التعهد هذا.",
+      "المذكور أعلاه، لا يعفينا من كل واجب المفروض علينا حسب القانون وتشريعات الأمن.",
+      "معلوما لنا، أن تنفيذ تعهداتنا بكتاب التعهد هذا هو شرط من اجل أن تبحث اللجنة بطلبنا."
+    ];
+    items.forEach((x, i) => { D.para([t((i + 1) + ". " + x)]); D.y += 1; });
+    D.y += 58; D.need(80); g = D.g;
+    const R = PW - D.M, L = D.M, bw = 170, ly = D.y;
+    g.lineWidth = 0.9; g.beginPath(); g.moveTo(R - bw, ly); g.lineTo(R, ly); g.moveTo(L, ly + 22); g.lineTo(L + bw * 0.8, ly + 22); g.stroke();
+    D.font(700, 12); g.textAlign = "center"; g.direction = "rtl"; g.fillText("المستدعون", R - bw / 2, ly + 17); g.fillText("التاريخ", L + bw * 0.4, ly + 39);
+    D.font(400, 12); String(d.n || "").split(/\n+/).filter(x => x.trim()).forEach((nm, k) => g.fillText(nm.trim(), R - bw / 2, ly + 36 + k * 17));
+    if (d.date) g.fillText(d.date, L + bw * 0.4, ly + 16);
+    D.signY = ly - 4; D.signX = R - bw / 2; D.stampY = ly + 10; D.stampSide = "left";
+    D.y = ly + 60;
     return D;
   },
   receipt(d, S) {
@@ -351,7 +415,7 @@ async function preview() {
   if (!CUR) return; await fontsReady();
   const D = RENDER[CUR.id](DATA, Math.min(2, (window.devicePixelRatio || 1) * ($("prev").clientWidth || 360) / PW));
   $("prev").innerHTML = ""; D.pages.forEach((c, i) => { const w = document.createElement("div"); w.className = "pg"; w.dataset.p = i; w.appendChild(c); $("prev").appendChild(w); });
-  CUR_D = D; stampUi();
+  CUR_D = D; stampUi(); sigUi();
   $("pgInfo").textContent = D.pages.length > 1 ? D.pages.length + " صفحات A4" : "صفحة A4";
 }
 /* ===== الإدخال الصوتي ===== */
@@ -395,6 +459,88 @@ async function stampUi() {
 $("stOn").onchange = () => { const o = stampSt(); o.on = $("stOn").checked; stampSave(o); stampUi(); };
 $("stSz").oninput = () => { const o = stampSt(); const ow = o.w || 170, nw = +$("stSz").value; if (o.x != null) { o.x += (ow - nw) / 2; o.y += (ow - nw) * 181 / 283 / 2; } o.w = nw; stampSave(o); stampUi(); };
 
+/* ===== التوقيع: بالإصبع أو بخطوط مختلفة، ويُسحب على المعاينة مثل الختم ===== */
+const SIGK = "mohami-sig-v1", SGPOS = id => "mohami-sigpos-" + id;
+let SIGIMG = null;
+function sigGet() { try { return JSON.parse(localStorage.getItem(SIGK) || "null"); } catch (e) { return null; } }
+function sigSet(o) { try { localStorage.setItem(SIGK, JSON.stringify(o)); } catch (e) { toast("تعذّر حفظ التوقيع"); } SIGIMG = null; }
+function sigImg() { const o = sigGet(); if (!o) return Promise.resolve(null); if (SIGIMG && SIGIMG.src === o.src) return Promise.resolve(SIGIMG); return new Promise(ok => { const im = new Image(); im.onload = () => { SIGIMG = im; ok(im); }; im.onerror = () => ok(null); im.src = o.src; }); }
+function sgSt() { let o = null; try { o = JSON.parse(localStorage.getItem(SGPOS(CUR.id)) || "null"); } catch (e) {} return o || { on: false, w: 150 }; }
+function sgSave(o) { try { localStorage.setItem(SGPOS(CUR.id), JSON.stringify(o)); } catch (e) {} }
+function sigPos(D, im) {
+  const o = sgSt(); if (!o.on || !im) return null; const w = o.w || 150, h = w * im.height / im.width;
+  if (o.x != null) return { p: o.p || 0, x: o.x, y: o.y, w, h };
+  const cx = D.signX != null ? D.signX : PW - D.M - 90, sy = D.signY != null ? D.signY : (D.stampY != null ? D.stampY : PH - 240);
+  return { p: D.pages.length - 1, x: cx - w / 2, y: sy - h * 0.62, w, h };
+}
+async function sigUi() {
+  const o = sgSt(), has = !!sigGet(); $("sgOn").checked = !!o.on && has; $("sgSz").value = o.w || 150;
+  $("sgSzBox").style.display = $("sgHint").style.display = (o.on && has) ? "" : "none";
+  document.querySelectorAll(".sig-ov").forEach(e => e.remove());
+  if (!o.on || !CUR_D) return; const im0 = await sigImg(); const sp = sigPos(CUR_D, im0); if (!sp) return;
+  const pg = document.querySelector(`#prev .pg[data-p="${Math.min(sp.p, CUR_D.pages.length - 1)}"]`); if (!pg) return;
+  const im = document.createElement("img"); im.src = im0.src; im.className = "sig-ov"; im.draggable = false; pg.appendChild(im);
+  const place = () => { const k = pg.clientWidth / PW; im.style.left = sp.x * k + "px"; im.style.top = sp.y * k + "px"; im.style.width = sp.w * k + "px"; };
+  place(); let st0 = null;
+  im.addEventListener("pointerdown", e => { im.setPointerCapture(e.pointerId); st0 = { x: e.clientX, y: e.clientY, sx: sp.x, sy: sp.y }; e.preventDefault(); });
+  im.addEventListener("pointermove", e => { if (!st0) return; const k = pg.clientWidth / PW; sp.x = Math.max(-sp.w / 2, Math.min(PW - sp.w / 2, st0.sx + (e.clientX - st0.x) / k)); sp.y = Math.max(0, Math.min(PH - sp.h / 2, st0.sy + (e.clientY - st0.y) / k)); place(); });
+  const end = () => { if (!st0) return; st0 = null; const o2 = sgSt(); Object.assign(o2, { x: sp.x, y: sp.y, p: sp.p }); sgSave(o2); };
+  im.addEventListener("pointerup", end); im.addEventListener("pointercancel", end);
+}
+function sigOn() { const o = sgSt(); o.on = true; sgSave(o); sigUi(); }
+$("sgOn").onchange = () => { if ($("sgOn").checked && !sigGet()) { $("sgOn").checked = false; toast("وقّع بإصبعك أو اختار خط أول"); return; } const o = sgSt(); o.on = $("sgOn").checked; sgSave(o); sigUi(); };
+$("sgSz").oninput = () => { const o = sgSt(), ow = o.w || 150, nw = +$("sgSz").value; if (o.x != null) { o.x += (ow - nw) / 2; o.y += (ow - nw) / 6; } o.w = nw; sgSave(o); sigUi(); };
+/* لوحة التوقيع بالإصبع */
+let padPts = [], padCtx = null, padDraw = false, padLast = null;
+$("sgDraw").onclick = () => {
+  $("mPad").hidden = false; const c = $("padCv"), r = c.getBoundingClientRect(), d = Math.max(2, window.devicePixelRatio || 1);
+  c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); padCtx = c.getContext("2d"); padCtx.scale(d, d);
+  padCtx.lineCap = "round"; padCtx.lineJoin = "round"; padCtx.strokeStyle = "#1b3c94"; padPts = []; padCtx.clearRect(0, 0, c.width, c.height);
+};
+const padP = e => { const r = $("padCv").getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.timeStamp]; };
+$("padCv").addEventListener("pointerdown", e => { $("padCv").setPointerCapture(e.pointerId); padDraw = true; padLast = padP(e); padPts.push(padLast); padCtx.beginPath(); padCtx.arc(padLast[0], padLast[1], 1.2, 0, 7); padCtx.fillStyle = "#1b3c94"; padCtx.fill(); });
+$("padCv").addEventListener("pointermove", e => { if (!padDraw) return; const p = padP(e), v = Math.hypot(p[0] - padLast[0], p[1] - padLast[1]) / Math.max(1, p[2] - padLast[2]);
+  padCtx.lineWidth = Math.max(1.4, Math.min(4.2, 3.6 - v * 1.4)); padCtx.beginPath(); padCtx.moveTo(padLast[0], padLast[1]); padCtx.lineTo(p[0], p[1]); padCtx.stroke(); padLast = p; padPts.push(p); });
+["pointerup", "pointercancel"].forEach(t => $("padCv").addEventListener(t, () => padDraw = false));
+$("padClr").onclick = () => $("sgDraw").onclick();
+$("padNo").onclick = () => $("mPad").hidden = true;
+$("padOk").onclick = () => {
+  if (padPts.length < 3) return toast("وقّع أول");
+  const c = $("padCv"), g = c.getContext("2d"), dat = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (dat[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const pad = 12, w = x1 - x0 + pad * 2, h = y1 - y0 + pad * 2, o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(c, x0 - pad, y0 - pad, w, h, 0, 0, w, h);
+  sigSet({ src: o.toDataURL("image/png"), kind: "draw" }); $("mPad").hidden = true; sigOn(); toast("✓ انحفظ توقيعك");
+};
+/* توقيع بخطوط مختلفة من الاسم */
+const SIGSTYLES = [["SgRuqaa", "رقعة", 700, "ar"], ["SgNastaliq", "نستعليق", 400, "ar"], ["SgLateef", "لطيف", 400, "ar"], ["SgMarhey", "حديث", 400, "ar"], ["SgVibes", "Vibes", 400, "en"], ["SgDancing", "Dancing", 700, "en"]];
+function makeSig(text, fam, wgt, latin, seed) {
+  const c = document.createElement("canvas"); c.width = 900; c.height = 320; const g = c.getContext("2d");
+  let fs = 130; g.font = `${wgt} ${fs}px ${fam}`; let tw = g.measureText(text).width; if (tw > 760) { fs *= 760 / tw; g.font = `${wgt} ${fs}px ${fam}`; tw = g.measureText(text).width; }
+  g.save(); g.translate(450, 175); g.rotate(-0.07 - (seed % 3) * 0.02); g.fillStyle = "#1b3c94"; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = latin ? "ltr" : "rtl"; g.fillText(text, 0, 0);
+  // خط الزخرفة تحت التوقيع
+  g.strokeStyle = "#1b3c94"; g.lineCap = "round"; const L = tw / 2 + 20, sgn = latin ? 1 : -1;
+  for (let k = 0; k < 2; k++) { g.lineWidth = k ? 1.6 : 3.2; g.beginPath(); g.moveTo(-sgn * L, fs * 0.42 + k * 7); g.bezierCurveTo(-sgn * L * 0.3, fs * 0.62 + k * 9, sgn * L * 0.4, fs * 0.30, sgn * (L + 30), fs * 0.12 - k * 6); g.stroke(); }
+  g.restore();
+  const dat = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (dat[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) return null; const p = 10, o = document.createElement("canvas"); o.width = x1 - x0 + 2 * p; o.height = y1 - y0 + 2 * p; o.getContext("2d").drawImage(c, x0 - p, y0 - p, o.width, o.height, 0, 0, o.width, o.height);
+  return o.toDataURL("image/png");
+}
+async function drawSigGrid() {
+  const ar = $("sgName").value.trim(), en = $("sgNameEn").value.trim();
+  try { await Promise.all(SIGSTYLES.map(s => document.fonts.load(`${s[2]} 40px ${s[0]}`, s[3] === "en" ? "Abc" : "عربي"))); } catch (e) {}
+  const items = [];
+  SIGSTYLES.forEach(([fam, nm, w, lang], i) => { const txt = lang === "en" ? en : ar; if (!txt) return; const src = makeSig(txt, fam, w, lang === "en", i); if (src) items.push([src, nm]); });
+  $("sgGrid").innerHTML = items.length ? items.map(([src, nm], i) => `<button type="button" data-i="${i}"><img src="${src}" alt=""><span>${nm}</span></button>`).join("") : '<p class="hint">اكتب الاسم فوق.</p>';
+  $("sgGrid").querySelectorAll("button").forEach(b => b.onclick = () => { sigSet({ src: items[+b.dataset.i][0], kind: "font" }); $("mFonts").hidden = true; sigOn(); toast("✓ اعتمدت هذا التوقيع"); });
+}
+$("sgFonts").onclick = () => {
+  const nm = (DATA.n || DATA.n1 || DATA.rn || DATA.p1n || "").split(/\n/)[0].trim().split(/\s+/).slice(0, 2).join(" ");
+  if (!$("sgName").value) $("sgName").value = nm; $("mFonts").hidden = false; drawSigGrid();
+};
+let sgT; ["sgName", "sgNameEn"].forEach(id => $(id).addEventListener("input", () => { clearTimeout(sgT); sgT = setTimeout(drawSigGrid, 300); }));
+$("fontsNo").onclick = () => $("mFonts").hidden = true;
+
 /* ===== PDF ===== */
 async function makePdf() {
   if (!CUR) return; const b = $("bPdf"); b.disabled = true; const old = b.textContent; b.textContent = "…جاري التجهيز";
@@ -404,8 +550,9 @@ async function makePdf() {
     await fontsReady();
     const D = RENDER[CUR.id](DATA, 3.2), pdf = new jspdf.jsPDF({ unit: "pt", format: "a4", compress: true });
     const sp = stampPos(D); if (sp) { await stampImg(); const c = D.pages[Math.min(sp.p, D.pages.length - 1)], g = c.getContext("2d"); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const k = c.width / PW; g.drawImage(STAMP, sp.x * k, sp.y * k, sp.w * k, sp.h * k); g.restore(); }
+    const si = await sigImg(), gp = sigPos(D, si); if (gp) { const c = D.pages[Math.min(gp.p, D.pages.length - 1)], g = c.getContext("2d"); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const k = c.width / PW; g.drawImage(si, gp.x * k, gp.y * k, gp.w * k, gp.h * k); g.restore(); }
     D.pages.forEach((c, i) => { if (i) pdf.addPage("a4", "p"); pdf.addImage(c.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, PW, PH, undefined, "FAST"); });
-    const who = (DATA.n1 || DATA.n || DATA.p1n || DATA.rn || "").trim().split(/\s+/).slice(0, 2).join(" ");
+    const who = (DATA.n1 || DATA.n || DATA.p1n || DATA.rn || "").trim().split(/\n/)[0].trim().split(/\s+/).slice(0, 2).join(" ");
     const name = (CUR.file + (who ? " - " + who : "")).replace(/[\\/:*?"<>|]+/g, "-") + ".pdf";
     const blob = pdf.output("blob");
     if (window.AndroidBridge && AndroidBridge.saveFile) {

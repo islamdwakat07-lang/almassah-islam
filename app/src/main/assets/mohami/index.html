@@ -72,7 +72,13 @@ fieldset{border:0;background:#fffdf6;border-radius:16px;padding:10px 12px 12px;m
 @font-face{font-family:SgDancing;src:url(fonts/dancing-script-latin-700-normal.woff2)}
 .sigbox{color:#1b3c94}.sigbox input[type=checkbox]{accent-color:#1b3c94}.sigbox input[type=range]{accent-color:#1b3c94}
 .sgbtns{display:flex;gap:6px;flex-basis:100%}.sgbtns button{flex:1;border:0;border-radius:11px;padding:9px 6px;font:700 13.5px "IBM Plex Sans Arabic";background:#e8eefc;color:#1b3c94;box-shadow:inset 0 0 0 1.5px #b9c7ef;cursor:pointer}
-.sig-ov{position:absolute;touch-action:none;cursor:grab;outline:1.5px dashed rgba(27,60,148,.55);outline-offset:2px;border-radius:4px;user-select:none;-webkit-user-drag:none}
+.sglist{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}.sglist:empty{display:none}
+.sglist .ch{position:relative;display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #c9d3f2;border-radius:10px;padding:3px 26px 3px 6px;cursor:pointer}
+.sglist .ch.on{border-color:#1b3c94;background:#eef2ff}.sglist .ch img{height:28px;width:auto;max-width:90px}
+.sglist .ch b{font-size:12px;color:#1b3c94}.sglist .ch button{position:absolute;left:2px;top:50%;transform:translateY(-50%);border:0;background:#f7d6d1;color:#8a1c12;border-radius:7px;width:20px;height:20px;font-size:12px;line-height:1;cursor:pointer;padding:0}
+.sigw{position:absolute;touch-action:none}.sigw .x{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;border:0;background:#c0392b;color:#fff;font:700 13px sans-serif;line-height:22px;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:2}
+.sigw.on .sig-ov{outline:2px solid #1b3c94}
+.sig-ov{position:relative;display:block;width:100%;touch-action:none;cursor:grab;outline:1.5px dashed rgba(27,60,148,.55);outline-offset:2px;border-radius:4px;user-select:none;-webkit-user-drag:none}
 .modal[hidden]{display:none!important}
 .modal{position:fixed;inset:0;z-index:120;background:rgba(10,20,40,.55);display:flex;align-items:flex-end;justify-content:center}
 .modal .sh{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:#fffdf6;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
@@ -102,9 +108,11 @@ fieldset{border:0;background:#fffdf6;border-radius:16px;padding:10px 12px 12px;m
     <form id="form" onsubmit="return false"></form>
     <div class="prevh"><b>المعاينة</b><small id="pgInfo"></small></div>
     <div class="stampbox"><label><input type="checkbox" id="stOn"> 🔏 إضافة الختم على الملف</label><div class="sz" id="stSzBox">الحجم <input type="range" id="stSz" min="100" max="300" step="5"></div><small id="stHint">اسحب الختم بإصبعك على المعاينة لمكانه، وبيطلع بنفس المكان بالـ PDF.</small></div>
-    <div class="stampbox sigbox"><label><input type="checkbox" id="sgOn"> ✍️ إضافة توقيع على الملف</label><div class="sz" id="sgSzBox">الحجم <input type="range" id="sgSz" min="70" max="320" step="5"></div>
-      <div class="sgbtns" id="sgBtns"><button type="button" id="sgDraw">✍️ وقّع بإصبعك</button><button type="button" id="sgFonts">🖋 توقيع بخطوط مختلفة</button></div>
-      <small id="sgHint">اسحب التوقيع بإصبعك على المعاينة لمكانه، وبيطلع بنفس المكان بالـ PDF.</small></div>
+    <div class="stampbox sigbox"><b>✍️ التواقيع</b><span style="font-weight:500;font-size:12.5px;color:#5d6458">(بتقدر تضيف أكثر من توقيع)</span>
+      <div class="sgbtns"><button type="button" id="sgDraw">✍️ وقّع بإصبعك</button><button type="button" id="sgFonts">🖋 توقيع بخطوط مختلفة</button></div>
+      <div class="sglist" id="sgList"></div>
+      <div class="sz" id="sgSzBox" hidden>حجم التوقيع المختار <input type="range" id="sgSz" min="60" max="320" step="5"></div>
+      <small id="sgHint" hidden>اسحب كل توقيع بإصبعك لمكانه. اضغط على التوقيع لتختاره وتغيّر حجمه، و✕ بتحذفه.</small></div>
     <div id="prev"></div>
     <div class="acts"><button class="go" id="bPdf">📄 حفظ وإرسال PDF</button><button class="ghost" id="bClear">تفريغ الخانات</button></div>
   </section>
@@ -326,7 +334,7 @@ const RENDER = {
     g.lineWidth = 0.9; g.beginPath(); g.moveTo(R - bw, ly); g.lineTo(R, ly); g.moveTo(L, ly + 22); g.lineTo(L + bw * 0.8, ly + 22); g.stroke();
     D.font(700, 12); g.textAlign = "center"; g.direction = "rtl"; g.fillText("المستدعون", R - bw / 2, ly + 17); g.fillText("التاريخ", L + bw * 0.4, ly + 39);
     D.font(400, 12); String(d.n || "").split(/\n+/).filter(x => x.trim()).forEach((nm, k) => g.fillText(nm.trim(), R - bw / 2, ly + 36 + k * 17));
-    if (d.date) g.fillText(d.date, L + bw * 0.4, ly + 16);
+    D.font(700, 12.5); g.fillText(v(d.date, "......../......../............"), L + bw * 0.4, ly + 16);
     D.signY = ly - 4; D.signX = R - bw / 2; D.stampY = ly + 10; D.stampSide = "left";
     D.y = ly + 60;
     return D;
@@ -363,7 +371,7 @@ function fieldHtml(k, label, o = {}) {
   let inner;
   if (o.sel) inner = `<select data-k="${k}">${o.sel.map(s => `<option ${s === DATA[k] ? "selected" : ""}>${s}</option>`).join("")}</select>`;
   else if (o.area) inner = `<textarea data-k="${k}" placeholder="${ph}">${val}</textarea><button type="button" class="mic" data-mic="${k}" aria-label="إدخال صوتي">🎤</button>`;
-  else if (o.date) inner = `<input data-k="${k}" value="${val}" placeholder="يوم/شهر/سنة"><input type="date" data-dp="${k}" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><button type="button" class="cal" data-cal="${k}" aria-label="اختيار التاريخ">📅</button>`;
+  else if (o.date) inner = `<input data-k="${k}" value="${val}" placeholder="يوم/شهر/سنة"><input type="date" data-dp="${k}" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><button type="button" class="cal" data-cal="${k}" aria-label="اختيار التاريخ">📅</button><button type="button" class="cal" data-today="${k}" aria-label="تاريخ اليوم" style="font:700 12px 'IBM Plex Sans Arabic';width:auto;padding:0 8px">اليوم</button>`;
   else inner = `<input data-k="${k}" value="${val}" placeholder="${ph}" ${o.num ? 'inputmode="numeric"' : ""}><button type="button" class="mic" data-mic="${k}" data-num="${o.num ? 1 : ""}" aria-label="إدخال صوتي">🎤</button>`;
   return `<label class="f${o.if ? " if-" + o.if : ""}" ${o.if && !DATA[o.if] ? 'hidden' : ""}><span>${label}</span><div class="in">${inner}</div></label>`;
 }
@@ -407,6 +415,7 @@ function bindForm() {
     e.value = e.tagName === "TEXTAREA" && e.value.trim() ? e.value.trim() + " " + txt : txt; e.dispatchEvent(new Event("input"));
   }));
   F.querySelectorAll("[data-cal]").forEach(b => b.onclick = () => { const dp = F.querySelector(`[data-dp="${b.dataset.cal}"]`); try { dp.showPicker(); } catch (e) { dp.focus(); dp.click(); } });
+  F.querySelectorAll("[data-today]").forEach(b => b.onclick = () => { const t = new Date(), e = F.querySelector(`[data-k="${b.dataset.today}"]`); e.value = `${t.getDate()}/${t.getMonth() + 1}/${t.getFullYear()}`; e.dispatchEvent(new Event("input")); });
   F.querySelectorAll("[data-dp]").forEach(dp => dp.onchange = () => { if (!dp.value) return; const [y, m, d] = dp.value.split("-"); const e = F.querySelector(`[data-k="${dp.dataset.dp}"]`); e.value = `${+d}/${+m}/${y}`; e.dispatchEvent(new Event("input")); });
 }
 let pvT; function changed() { saveData(); clearTimeout(pvT); pvT = setTimeout(preview, 250); }
@@ -415,7 +424,7 @@ async function preview() {
   if (!CUR) return; await fontsReady();
   const D = RENDER[CUR.id](DATA, Math.min(2, (window.devicePixelRatio || 1) * ($("prev").clientWidth || 360) / PW));
   $("prev").innerHTML = ""; D.pages.forEach((c, i) => { const w = document.createElement("div"); w.className = "pg"; w.dataset.p = i; w.appendChild(c); $("prev").appendChild(w); });
-  CUR_D = D; stampUi(); sigUi();
+  CUR_D = D; stampUi(); migrateSig(); sigUi();
   $("pgInfo").textContent = D.pages.length > 1 ? D.pages.length + " صفحات A4" : "صفحة A4";
 }
 /* ===== الإدخال الصوتي ===== */
@@ -459,37 +468,45 @@ async function stampUi() {
 $("stOn").onchange = () => { const o = stampSt(); o.on = $("stOn").checked; stampSave(o); stampUi(); };
 $("stSz").oninput = () => { const o = stampSt(); const ow = o.w || 170, nw = +$("stSz").value; if (o.x != null) { o.x += (ow - nw) / 2; o.y += (ow - nw) * 181 / 283 / 2; } o.w = nw; stampSave(o); stampUi(); };
 
-/* ===== التوقيع: بالإصبع أو بخطوط مختلفة، ويُسحب على المعاينة مثل الختم ===== */
-const SIGK = "mohami-sig-v1", SGPOS = id => "mohami-sigpos-" + id;
-let SIGIMG = null;
-function sigGet() { try { return JSON.parse(localStorage.getItem(SIGK) || "null"); } catch (e) { return null; } }
-function sigSet(o) { try { localStorage.setItem(SIGK, JSON.stringify(o)); } catch (e) { toast("تعذّر حفظ التوقيع"); } SIGIMG = null; }
-function sigImg() { const o = sigGet(); if (!o) return Promise.resolve(null); if (SIGIMG && SIGIMG.src === o.src) return Promise.resolve(SIGIMG); return new Promise(ok => { const im = new Image(); im.onload = () => { SIGIMG = im; ok(im); }; im.onerror = () => ok(null); im.src = o.src; }); }
-function sgSt() { let o = null; try { o = JSON.parse(localStorage.getItem(SGPOS(CUR.id)) || "null"); } catch (e) {} return o || { on: false, w: 150 }; }
-function sgSave(o) { try { localStorage.setItem(SGPOS(CUR.id), JSON.stringify(o)); } catch (e) {} }
-function sigPos(D, im) {
-  const o = sgSt(); if (!o.on || !im) return null; const w = o.w || 150, h = w * im.height / im.width;
-  if (o.x != null) return { p: o.p || 0, x: o.x, y: o.y, w, h };
+/* ===== التواقيع: أكثر من توقيع لكل ورقة (بالإصبع أو بخطوط)، كل واحد بيتسحب لمكانه وبينحذف ===== */
+const SGK = id => "mohami-sigs-" + id;
+let SGSEL = -1; const SIGCACHE = {};
+function sigs() { try { const a = JSON.parse(localStorage.getItem(SGK(CUR.id)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function sigsSave(a) { try { localStorage.setItem(SGK(CUR.id), JSON.stringify(a)); } catch (e) { toast("تعذّر حفظ التوقيع"); } }
+function imgOf(src) { if (SIGCACHE[src]) return Promise.resolve(SIGCACHE[src]); return new Promise(ok => { const im = new Image(); im.onload = () => { SIGCACHE[src] = im; ok(im); }; im.onerror = () => ok(null); im.src = src; }); }
+function sigPos(D, s, i, im) {
+  const w = s.w || 140, h = w * im.height / im.width;
+  if (s.x != null) return { p: s.p || 0, x: s.x, y: s.y, w, h };
   const cx = D.signX != null ? D.signX : PW - D.M - 90, sy = D.signY != null ? D.signY : (D.stampY != null ? D.stampY : PH - 240);
-  return { p: D.pages.length - 1, x: cx - w / 2, y: sy - h * 0.62, w, h };
+  return { p: D.pages.length - 1, x: cx - w / 2 - i * (w * 0.95), y: sy - h * 0.62 + (i % 2) * 8, w, h };   // كل توقيع جديد جنب اللي قبله
 }
+function migrateSig() { try { const old = JSON.parse(localStorage.getItem("mohami-sig-v1") || "null"), pos = JSON.parse(localStorage.getItem("mohami-sigpos-" + CUR.id) || "null");
+  if (old && pos && pos.on && !localStorage.getItem(SGK(CUR.id))) sigsSave([{ src: old.src, kind: old.kind, w: pos.w || 140, x: pos.x, y: pos.y, p: pos.p }]); localStorage.removeItem("mohami-sigpos-" + CUR.id); } catch (e) {} }
+function addSig(src, kind) { const a = sigs(); a.push({ src, kind, w: 140 }); sigsSave(a); SGSEL = a.length - 1; sigUi(); }
+function delSig(i) { const a = sigs(); a.splice(i, 1); sigsSave(a); SGSEL = -1; sigUi(); toast("انحذف التوقيع"); }
 async function sigUi() {
-  const o = sgSt(), has = !!sigGet(); $("sgOn").checked = !!o.on && has; $("sgSz").value = o.w || 150;
-  $("sgSzBox").style.display = $("sgHint").style.display = (o.on && has) ? "" : "none";
-  document.querySelectorAll(".sig-ov").forEach(e => e.remove());
-  if (!o.on || !CUR_D) return; const im0 = await sigImg(); const sp = sigPos(CUR_D, im0); if (!sp) return;
-  const pg = document.querySelector(`#prev .pg[data-p="${Math.min(sp.p, CUR_D.pages.length - 1)}"]`); if (!pg) return;
-  const im = document.createElement("img"); im.src = im0.src; im.className = "sig-ov"; im.draggable = false; pg.appendChild(im);
-  const place = () => { const k = pg.clientWidth / PW; im.style.left = sp.x * k + "px"; im.style.top = sp.y * k + "px"; im.style.width = sp.w * k + "px"; };
-  place(); let st0 = null;
-  im.addEventListener("pointerdown", e => { im.setPointerCapture(e.pointerId); st0 = { x: e.clientX, y: e.clientY, sx: sp.x, sy: sp.y }; e.preventDefault(); });
-  im.addEventListener("pointermove", e => { if (!st0) return; const k = pg.clientWidth / PW; sp.x = Math.max(-sp.w / 2, Math.min(PW - sp.w / 2, st0.sx + (e.clientX - st0.x) / k)); sp.y = Math.max(0, Math.min(PH - sp.h / 2, st0.sy + (e.clientY - st0.y) / k)); place(); });
-  const end = () => { if (!st0) return; st0 = null; const o2 = sgSt(); Object.assign(o2, { x: sp.x, y: sp.y, p: sp.p }); sgSave(o2); };
-  im.addEventListener("pointerup", end); im.addEventListener("pointercancel", end);
+  const a = sigs();
+  if (SGSEL >= a.length) SGSEL = a.length - 1;
+  $("sgList").innerHTML = a.map((s, i) => `<span class="ch${i === SGSEL ? " on" : ""}" data-i="${i}"><b>${i + 1}</b><img src="${s.src}" alt=""><button type="button" data-del="${i}" title="احذف">✕</button></span>`).join("");
+  $("sgList").querySelectorAll(".ch").forEach(c => c.onclick = e => { if (e.target.dataset.del != null) { if (confirm("تحذف التوقيع " + (+e.target.dataset.del + 1) + "؟")) delSig(+e.target.dataset.del); return; } SGSEL = +c.dataset.i; sigUi(); });
+  $("sgSzBox").hidden = SGSEL < 0; $("sgHint").hidden = !a.length; if (SGSEL >= 0) $("sgSz").value = a[SGSEL].w || 140;
+  document.querySelectorAll(".sigw").forEach(e => e.remove());
+  if (!CUR_D) return;
+  for (let i = 0; i < a.length; i++) {
+    const s = a[i], im0 = await imgOf(s.src); if (!im0) continue; const sp = sigPos(CUR_D, s, i, im0);
+    const pg = document.querySelector(`#prev .pg[data-p="${Math.min(sp.p, CUR_D.pages.length - 1)}"]`); if (!pg) continue;
+    const box = document.createElement("div"); box.className = "sigw" + (i === SGSEL ? " on" : ""); box.innerHTML = `<button type="button" class="x" title="احذف">✕</button><img class="sig-ov" src="${s.src}" alt="" draggable="false">`; pg.appendChild(box);
+    const place = () => { const k = pg.clientWidth / PW; box.style.left = sp.x * k + "px"; box.style.top = sp.y * k + "px"; box.style.width = sp.w * k + "px"; };
+    place(); let st0 = null, moved = false;
+    box.querySelector(".x").onclick = e => { e.stopPropagation(); if (confirm("تحذف هذا التوقيع؟")) delSig(i); };
+    const img = box.querySelector("img");
+    img.addEventListener("pointerdown", e => { img.setPointerCapture(e.pointerId); st0 = { x: e.clientX, y: e.clientY, sx: sp.x, sy: sp.y }; moved = false; e.preventDefault(); });
+    img.addEventListener("pointermove", e => { if (!st0) return; const k = pg.clientWidth / PW; if (Math.hypot(e.clientX - st0.x, e.clientY - st0.y) > 4) moved = true; sp.x = Math.max(-sp.w / 2, Math.min(PW - sp.w / 2, st0.sx + (e.clientX - st0.x) / k)); sp.y = Math.max(0, Math.min(PH - sp.h / 2, st0.sy + (e.clientY - st0.y) / k)); place(); });
+    const end = () => { if (!st0) return; st0 = null; const b = sigs(); if (!b[i]) return; Object.assign(b[i], { x: sp.x, y: sp.y, p: sp.p }); sigsSave(b); if (!moved) { SGSEL = i; sigUi(); } else if (SGSEL !== i) { SGSEL = i; sigUi(); } };
+    img.addEventListener("pointerup", end); img.addEventListener("pointercancel", end);
+  }
 }
-function sigOn() { const o = sgSt(); o.on = true; sgSave(o); sigUi(); }
-$("sgOn").onchange = () => { if ($("sgOn").checked && !sigGet()) { $("sgOn").checked = false; toast("وقّع بإصبعك أو اختار خط أول"); return; } const o = sgSt(); o.on = $("sgOn").checked; sgSave(o); sigUi(); };
-$("sgSz").oninput = () => { const o = sgSt(), ow = o.w || 150, nw = +$("sgSz").value; if (o.x != null) { o.x += (ow - nw) / 2; o.y += (ow - nw) / 6; } o.w = nw; sgSave(o); sigUi(); };
+$("sgSz").oninput = () => { const a = sigs(), s = a[SGSEL]; if (!s) return; const ow = s.w || 140, nw = +$("sgSz").value; if (s.x != null) { s.x += (ow - nw) / 2; s.y += (ow - nw) / 6; } s.w = nw; sigsSave(a); sigUi(); };
 /* لوحة التوقيع بالإصبع */
 let padPts = [], padCtx = null, padDraw = false, padLast = null;
 $("sgDraw").onclick = () => {
@@ -509,7 +526,7 @@ $("padOk").onclick = () => {
   const c = $("padCv"), g = c.getContext("2d"), dat = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
   for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (dat[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const pad = 12, w = x1 - x0 + pad * 2, h = y1 - y0 + pad * 2, o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(c, x0 - pad, y0 - pad, w, h, 0, 0, w, h);
-  sigSet({ src: o.toDataURL("image/png"), kind: "draw" }); $("mPad").hidden = true; sigOn(); toast("✓ انحفظ توقيعك");
+  addSig(o.toDataURL("image/png"), "draw"); $("mPad").hidden = true; toast("✓ انضاف التوقيع " + sigs().length);
 };
 /* توقيع بخطوط مختلفة من الاسم */
 const SIGSTYLES = [["SgRuqaa", "رقعة", 700, "ar"], ["SgNastaliq", "نستعليق", 400, "ar"], ["SgLateef", "لطيف", 400, "ar"], ["SgMarhey", "حديث", 400, "ar"], ["SgVibes", "Vibes", 400, "en"], ["SgDancing", "Dancing", 700, "en"]];
@@ -532,10 +549,11 @@ async function drawSigGrid() {
   const items = [];
   SIGSTYLES.forEach(([fam, nm, w, lang], i) => { const txt = lang === "en" ? en : ar; if (!txt) return; const src = makeSig(txt, fam, w, lang === "en", i); if (src) items.push([src, nm]); });
   $("sgGrid").innerHTML = items.length ? items.map(([src, nm], i) => `<button type="button" data-i="${i}"><img src="${src}" alt=""><span>${nm}</span></button>`).join("") : '<p class="hint">اكتب الاسم فوق.</p>';
-  $("sgGrid").querySelectorAll("button").forEach(b => b.onclick = () => { sigSet({ src: items[+b.dataset.i][0], kind: "font" }); $("mFonts").hidden = true; sigOn(); toast("✓ اعتمدت هذا التوقيع"); });
+  $("sgGrid").querySelectorAll("button").forEach(b => b.onclick = () => { addSig(items[+b.dataset.i][0], "font"); $("mFonts").hidden = true; $("sgName").value = ""; $("sgNameEn").value = ""; toast("✓ انضاف التوقيع " + sigs().length); });
 }
 $("sgFonts").onclick = () => {
-  const nm = (DATA.n || DATA.n1 || DATA.rn || DATA.p1n || "").split(/\n/)[0].trim().split(/\s+/).slice(0, 2).join(" ");
+  const names = (DATA.n || DATA.n1 || DATA.rn || DATA.p1n || "").split(/\n/).map(x => x.trim()).filter(Boolean), k = sigs().length;
+  const nm = (names[k] || names[0] || "").split(/\s+/).slice(0, 2).join(" ");
   if (!$("sgName").value) $("sgName").value = nm; $("mFonts").hidden = false; drawSigGrid();
 };
 let sgT; ["sgName", "sgNameEn"].forEach(id => $(id).addEventListener("input", () => { clearTimeout(sgT); sgT = setTimeout(drawSigGrid, 300); }));
@@ -550,7 +568,7 @@ async function makePdf() {
     await fontsReady();
     const D = RENDER[CUR.id](DATA, 3.2), pdf = new jspdf.jsPDF({ unit: "pt", format: "a4", compress: true });
     const sp = stampPos(D); if (sp) { await stampImg(); const c = D.pages[Math.min(sp.p, D.pages.length - 1)], g = c.getContext("2d"); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const k = c.width / PW; g.drawImage(STAMP, sp.x * k, sp.y * k, sp.w * k, sp.h * k); g.restore(); }
-    const si = await sigImg(), gp = sigPos(D, si); if (gp) { const c = D.pages[Math.min(gp.p, D.pages.length - 1)], g = c.getContext("2d"); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const k = c.width / PW; g.drawImage(si, gp.x * k, gp.y * k, gp.w * k, gp.h * k); g.restore(); }
+    const SG = sigs(); for (let i = 0; i < SG.length; i++) { const si = await imgOf(SG[i].src); if (!si) continue; const gp = sigPos(D, SG[i], i, si); const c = D.pages[Math.min(gp.p, D.pages.length - 1)], g = c.getContext("2d"); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const k = c.width / PW; g.drawImage(si, gp.x * k, gp.y * k, gp.w * k, gp.h * k); g.restore(); }
     D.pages.forEach((c, i) => { if (i) pdf.addPage("a4", "p"); pdf.addImage(c.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, PW, PH, undefined, "FAST"); });
     const who = (DATA.n1 || DATA.n || DATA.p1n || DATA.rn || "").trim().split(/\n/)[0].trim().split(/\s+/).slice(0, 2).join(" ");
     const name = (CUR.file + (who ? " - " + who : "")).replace(/[\\/:*?"<>|]+/g, "-") + ".pdf";

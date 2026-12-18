@@ -38,6 +38,11 @@
       if (!Array.isArray(d.pts) || !d.pts.length) return null; const I = d.info || {};
       return { id: String(d.t || "") , title: ["مشروع", I.vil, I.blk && "حوض " + I.blk, I.plot && "قطعة " + I.plot].filter(Boolean).join(" "), sub: d.pts.length + " نقطة · " + (d.parcels || []).length + " قطعة" };
     } },
+    "takhmeen-v1": { name: "التخمين العقاري", img: "img/t-takhmeen.png", href: "takhmeen/index.html", info(d) {
+      const k = d.tab; if (!k || (d.isEx || {})[k] || !(d.cid || {})[k] || !((d.val || {})[k] > 0)) return null;
+      const r = d.rep || {}, kind = { land: "أرض", bld: "بناء", apt: "شقة", roof: "سطح", inc: "عقار مؤجّر" }[k] || "عقار";
+      return { id: d.cid[k], title: "تخمين " + kind + " – " + (r.name || [r.town, r.hawd && "حوض " + r.hawd, r.parcel && "قطعة " + r.parcel].filter(Boolean).join(" – ") || "بدون اسم"), sub: "القيمة " + Math.round(d.val[k]).toLocaleString("en-US") + " " + (d.cur || "") };
+    } },
     "cad-v1": { name: "أوتوكاد", img: "img/c-cad.jpg", href: "cad/index.html", info(d) {
       if (!d.name || !Array.isArray(d.ents) || !d.ents.length) return null;
       return { id: d.name + "|" + (d.t || ""), title: d.name, sub: d.ents.length + " عنصر" };

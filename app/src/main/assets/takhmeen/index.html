@@ -1,0 +1,312 @@
+<!doctype html>
+<!-- مخمّن العقار | المهندس إسلام | © 2026 Islam Dweikat -->
+<html lang="ar" dir="rtl" data-tool="takhmeen">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c3b26">
+<title>التخمين العقاري</title>
+<link rel="stylesheet" href="../ifraz/fonts.css">
+<link rel="stylesheet" href="../theme.css">
+<style>
+html[data-tool]{--ink:var(--am-ink);--mut:var(--am-muted);--line:var(--am-line);--fld:#fffdf6;--act:var(--am-green-600);--red:#a3341f;--soft:#e7efe1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.num{font-family:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.25;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--am-gold-500);outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../archive.js"></script>
+</head>
+<body>
+<div class="am-bar"><span class="am-title"><img src="../img/t-takhmeen.png" alt=""><b>التخمين العقاري</b></span><a class="am-home" href="../home.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.5 11h2.7v9.5h5.3v-6h3v6h5.3V11h2.7z"/></svg>الرئيسية</a></div>
+<div class="am-spacer" aria-hidden="true"></div>
+<style>
+header{overflow:clip;background:linear-gradient(180deg,#0c3b26,#17613f 70%,#2c7a52)}.pic{overflow:visible;display:block;width:100%;height:clamp(150px,24vw,230px)}
+.pic .p{opacity:.34;transition:opacity .25s;cursor:pointer}
+.pic[data-on=land] .land,.pic[data-on=bld] .bld,.pic[data-on=apt] .apt,.pic[data-on=roof] .roof,.pic[data-on=inc] .inc,.pic[data-on=bld] .land{opacity:1}
+nav{position:sticky;top:calc(57px + env(safe-area-inset-top,0px));z-index:5;background:var(--am-ivory);border-bottom:1.5px solid var(--am-line)}
+nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-block:7px}
+nav button{border:0;background:#f3ead2;color:var(--am-green-800);min-height:44px;border-radius:999px;font-weight:700;padding:0 2px;font-size:15px}
+nav button[aria-pressed=true]{background:var(--am-btn);color:#fff6d6;box-shadow:0 0 0 1.5px var(--am-gold-400)}
+</style>
+<header>
+<svg class="pic" id="pic" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="رسم عمارة يضيء الجزء الذي تخمّنه">
+<circle cx="205" cy="70" r="26" fill="#f3dc93" opacity=".9"/>
+<path d="M-1400 300L-400 215Q-150 120 90 190T420 170T760 180T1200 150L2200 300H-1400Z" fill="#f3dc93" opacity=".14"/>
+<path d="M-1400 250L-400 245Q0 170 260 225T700 205T1200 220L2200 250V300H-1400Z" fill="#f3dc93" opacity=".14"/>
+<g class="p land" data-t="land"><path d="M-1400 262H2200V300H-1400Z" fill="#b98f5a"/><path d="M150 262H650L700 300H100Z" fill="#e3c08a"/><path d="M150 262H650L700 300H100Z" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 8"/><g fill="#c99a2e"><circle cx="150" cy="262" r="6"/><circle cx="650" cy="262" r="6"/></g><path d="M196 262v-34" stroke="#6b4a22" stroke-width="6"/><ellipse cx="196" cy="212" rx="30" ry="25" fill="#7c9a54"/><ellipse cx="188" cy="206" rx="18" ry="14" fill="#97b56c"/></g>
+<g class="p bld inc" data-t="inc"><path d="M300 212H500V262H300Z" fill="#d9c6a0"/><path d="M460 212h40v50h-40z" fill="#b59f78"/><g fill="#0c3b26"><path d="M312 224h62v38h-62zM386 224h62v38h-62z"/></g><g fill="#ffd9a0"><path d="M318 236h50v26h-50zM392 236h50v26h-50z"/></g><path d="M308 220h70l5 11h-80zM382 220h70l5 11h-80z" fill="#c99a2e"/></g>
+<g class="p bld" data-t="bld"><path d="M300 78H500V212H300Z" fill="#f0e2c4"/><path d="M460 78h40v134h-40z" fill="#cdb98f"/><g stroke="#d8c59c" stroke-width="2"><path d="M300 122H500M300 167H500"/></g><g fill="#1f5c41"><path d="M314 90h26v22h-26zM352 90h26v22h-26zM414 90h26v22h-26zM414 134h26v22h-26zM314 179h26v22h-26zM352 179h26v22h-26zM414 179h26v22h-26z"/></g><path d="M472 90h14v112h-14z" fill="#7fa893"/></g>
+<g class="p bld apt" data-t="apt"><path d="M300 123H396V166H300Z" fill="#fff3d6"/><path d="M314 134h26v22h-26zM352 134h26v32h-26z" fill="#ffb43d"/><path d="M290 157h108v10H290z" fill="#c99a2e"/><path d="M296 144v14M306 144v14M316 144v14M290 143h34" stroke="#fff" stroke-width="3"/></g>
+<g class="p bld roof" data-t="roof"><path d="M292 68H508V80H292Z" fill="#fff"/><path d="M440 40h48v28h-48z" fill="#e4d3ac"/><path d="M472 40h16v28h-16z" fill="#bda77c"/><path d="M318 42h20v22h-20zM344 42h20v22h-20z" fill="#e8ebf4"/><path d="M318 64v4M338 64v4M344 64v4M364 64v4" stroke="#fff" stroke-width="3"/><path d="M380 66l16-20h24l-12 20z" fill="#3f8a67"/></g>
+</svg>
+</header>
+<nav><div class="wrap" id="tabs"></div></nav>
+
+<style>
+main{display:grid;gap:28px;padding-block:22px}
+@media(min-width:720px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,44px)}#out{position:sticky;top:130px;align-self:start;max-height:calc(100vh - 140px);overflow:auto}#bar{display:none!important}body{padding-bottom:30px}}
+.lead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:14px}.lead h2{color:var(--am-green-800);font-size:22px;flex:1 1 200px}
+.sm{border:1.5px solid var(--am-gold-500);background:#fffaf0;color:var(--am-green-800);font-weight:700;border-radius:999px;min-height:44px;padding:0 14px}
+.ex{margin:0 0 14px;color:var(--mut);font-size:15px}
+section.g{background:var(--am-card);border:1.5px solid var(--am-line);border-radius:18px;box-shadow:0 10px 22px -16px rgba(8,42,27,.5),inset 0 1px 0 #fff;padding:12px 14px 10px;margin-bottom:12px}
+section.g>h3{font-size:19px;color:var(--am-green-800);margin-bottom:10px}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label.f{display:block;font-size:15px}label.f>span{display:block;margin-bottom:4px}
+.in{display:flex;align-items:center;background:var(--fld);border:1px solid var(--line);border-radius:10px;min-height:48px;padding-inline:12px;gap:6px}
+.in:focus-within{border-color:var(--act);box-shadow:0 0 0 1px var(--act)}
+.in input{border:0;background:none;width:100%;outline:0;min-height:46px;font-size:17px;font-weight:500}
+.in small,.hint{color:var(--mut);font-size:13px}.in small{flex:none}.hint{display:block;min-height:20px}
+details{background:var(--am-card);border:1.5px solid var(--am-line);border-radius:18px;margin-bottom:10px;padding-inline:14px}summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--act)}details>div{padding-bottom:16px}
+.row{background:#fffaf0;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.rh{display:flex;gap:8px;align-items:center;margin-bottom:8px}.rh input{flex:1;border:0;background:none;font-weight:600;min-height:44px;border-bottom:1px dashed var(--line)}
+.rh button{border:0;background:none;width:44px;height:44px;font-size:22px;color:var(--mut)}
+.rf{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:6px}.rf label{display:flex;gap:8px;align-items:center;min-height:36px}.rf input{width:20px;height:20px;accent-color:#17613f}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--act);color:var(--act);background:none;border-radius:99px;min-height:44px;padding:0 14px;font-size:15px}
+.seg{display:flex;background:#f3ead2;border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:12px}.seg button{flex:1;border:0;background:none;border-radius:999px;min-height:44px;padding:4px 6px;font-size:15px;line-height:1.3}.seg button[aria-pressed=true]{background:var(--am-btn);color:#fff6d6;font-weight:600}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 44px 92px 44px;align-items:center;gap:4px;margin-top:6px;font-size:15px}.st button{height:44px;border:1px solid var(--line);background:var(--fld);border-radius:10px;font-size:20px}.st output{text-align:center;font-weight:600;font-size:14px}
+@media(max-width:480px){.lead h2{flex-basis:100%}.lead .sm{flex:1}}
+</style>
+<main class="wrap"><div id="form"></div>
+<style>
+.res{background:var(--am-btn);border:2px solid var(--am-gold-500);color:#fff6d6;border-radius:18px;padding:20px}
+.res p{margin:0}.res .num{color:#f3dc93;font-size:clamp(32px,9vw,46px);font-weight:700;overflow-wrap:anywhere}.res .num small{font-size:18px;font-weight:400}
+.res .two{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff55}.res .two .num{font-size:28px}
+.w{background:#fbf0d2;margin:12px 0 0;padding:10px 14px;border:1px solid var(--red);border-radius:12px;color:var(--red);font-size:15px}
+.bars{margin-top:16px}.bars button{display:block;width:100%;border:1px solid var(--line);background:none;border-radius:12px;padding:10px 12px;margin-top:8px;text-align:start}
+.bars button[aria-pressed=true]{border:2px solid var(--act);background:var(--soft)}.bars span{display:flex;justify-content:space-between;gap:8px;font-weight:600}.bars i{display:block;height:8px;border-radius:9px;background:var(--am-gold-500);margin-top:8px}
+.steps{margin:18px 0 0;padding:0;list-style:none}.steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-bottom:1px solid var(--line);padding:9px 0}.steps small{grid-column:1;color:var(--mut);font-size:14px}.steps b{grid-row:1/3;grid-column:2;align-self:center;font-weight:600}.steps .s{font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.acts button{border:0;background:var(--am-btn);color:#fff6d6;box-shadow:0 0 0 1.5px var(--am-gold-400);border-radius:999px;min-height:50px;font-weight:700}.acts button+button{background:#fffaf0;color:var(--am-green-800)}.acts button:disabled{opacity:.45}
+.foot{color:var(--mut);font-size:14px;margin:14px 0 0}
+#bar{position:fixed;inset:auto 0 0;background:var(--am-green-800);color:#fff6d6;border:0;border-top:2px solid var(--am-gold-500);width:100%;min-height:66px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:6;text-align:start}
+#bar b{color:#f3dc93;font:700 24px "Reem Kufi","IBM Plex Sans Arabic",Tahoma}#bar span{font-size:14px}
+#toast{position:fixed;inset:auto 16px 84px;margin:auto;max-width:420px;background:var(--am-green-900);color:#fff6d6;border-radius:12px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;min-height:52px;z-index:9}#toast button{border:0;background:none;text-decoration:underline;min-height:44px}
+</style>
+<div id="out"><div id="res" aria-live="polite"></div>
+<details id="repd"><summary>بيانات التقرير (اختياري)</summary><div class="gr" id="rep"></div></details>
+<div class="acts"><button id="pdf">تقرير PDF</button><button id="copy">نسخ</button></div>
+<p class="foot">المعادلات من مادة دورة التخمين وتمارينها. النتيجة تقدير حسابي يتبع أرقامك، والقرار المهني النهائي للمخمّن. كل تخمين يُحفظ تلقائيًا في <b>الأرشيف</b> باسم العقار.</p></div>
+</main>
+<button id="bar"><span id="bl"></span><b id="bv"></b></button>
+<div id="toast" role="status" hidden><span></span><button>تراجع</button></div>
+
+<script src="../madani/pdfkit.js"></script>
+<script>
+/*ENGINE*/
+// كل المعادلات هنا، دون أي صلة بالواجهة
+const N=v=>{if(typeof v==='number')return v;const s=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,\s٬]/g,'').replace('٫','.');const n=parseFloat(s);return isFinite(n)&&n>0?n:0};
+const fm=(n,d=2)=>{const s=Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:Math.abs(n)>=1000?0:d});return n<0?'\u2066-'+s+'\u2069':s};
+const pc=x=>fm(x*100)+'%';
+// معامل الضرب: M = ((1+K)^n - 1) / ((1+K)^n × K)
+const coef=(k,n)=>k>0?(Math.pow(1+k,n)-1)/(Math.pow(1+k,n)*k):n;
+function depr(o){const life=N(o.life)||50,age=N(o.age);return{age,life,r:Math.min(1,age/life)}}
+function sumRows(rows,r){let neu=0,net=0;const L=[];for(const x of rows||[]){const t=N(x.q)*N(x.p);if(!t)continue;const d=x.nd?0:r;neu+=t;net+=t*(1-d);L.push({x,t,n:t*(1-d)})}return{neu,net,L}}
+function rentOf(o){const k=o.per==='m'?12:1;let g=0;const S=[];for(const x of o.rent||[]){const t=N(x.q)*N(x.p)*k;if(!t)continue;g+=t;S.push({t:'دخل '+(x.n||'وحدات'),e:`${fm(N(x.q))} × ${fm(N(x.p))}${k>1?' × 12 شهر':''}`,v:t})}
+ if(!g)return{g,net:0,S};
+ S.push({t:'الدخل السنوي الإجمالي',e:'مجموع الإيجارات',v:g,s:1});let d=0;
+ for(const[a,b]of[['vac','مخاطر عدم التأجير'],['mnt','الصيانة'],['tax','الضرائب والرسوم']]){const z=N(o[a])/100*g;if(z){d+=z;S.push({t:'خصم '+b,e:`${fm(g)} × ${fm(N(o[a]))}%`,v:-z})}}
+ const fx=N(o.exp);if(fx){d+=fx;S.push({t:'خصم مصاريف أخرى',e:'مبلغ سنوي ثابت',v:-fx})}
+ S.push({t:'صافي الدخل السنوي',e:'الإجمالي − الخصومات',v:g-d,s:1});return{g,net:g-d,S}}
+function residual(R,land,k,n){const S=[...R.S],lr=land*k,b=R.net-lr,M=coef(k,n);
+ S.push({t:'عائد الأرض السنوي',e:`${fm(land)} × ${pc(k)}`,v:lr},{t:'صافي دخل البناء',e:'صافي الدخل − عائد الأرض',v:b});
+ if(n<=0)return{S,err:'انتهى العمر الافتراضي للبناء، فلا يمكن حساب طريقة الدخل. راجع العمر.'};
+ if(b<=0)return{S,err:'صافي الدخل لا يغطي عائد الأرض، فلا تعطي طريقة الدخل قيمة للبناء. راجع الإيجار أو سعر الأرض أو نسبة الفائدة.'};
+ S.push({t:'معامل الضرب',e:`فائدة ${pc(k)} لمدة ${fm(n)} سنة`,v:M,u:''},{t:'قيمة البناء من الدخل',e:`${fm(b)} × ${fm(M)}`,v:b*M},{t:'القيمة بطريقة الدخل',e:'الأرض + البناء',v:land+b*M,s:1});
+ return{S,v:land+b*M,M}}
+const profit=(o,v,S)=>{const p=N(o.prof)/100;if(!p)return v;S.push({t:'ربح المطور',e:`${fm(v)} × ${pc(p)}`,v:v*p},{t:'القيمة مع ربح المطور',e:'',v:v*(1+p),s:1});return v*(1+p)};
+const ENG={
+land(o){const A=N(o.area),Y=N(o.year),inc=N(o.inc),W=[N(o.wl),N(o.ws),N(o.wf)],S=[],w=[];
+ if(Math.abs(W[0]+W[1]+W[2]-100)>.01)return{need:`مجموع الأوزان ${fm(W[0]+W[1]+W[2])}% ويجب أن يكون 100%`};
+ const R=[];for(const c of o.comps){const p=N(c.p);if(!p)continue;const y=N(c.y)?Y-N(c.y):0;if(y<0)w.push(`سنة بيع «${c.n}» بعد سنة التخمين`);
+  const up=o.im==='p'?p*inc/100*Math.max(0,y):inc*Math.max(0,y),k=(c.l*W[0]+c.s*W[1]+c.f*W[2])/100,v=(p+up)/k;R.push(v);
+  S.push({t:c.n||'قطعة',e:`(${fm(p)}${up?` + ${fm(up)} تحديث ${fm(y)} سنوات`:''}) ÷ ${fm(k,3)} أفضلية`,v,d:1})}
+ const ad=N(o.adopt);if(!R.length&&!ad)return{need:'أدخل سعر متر قطعة مباعة واحدة على الأقل'};
+ let u=ad;if(R.length){const av=R.reduce((a,b)=>a+b,0)/R.length;S.push({t:'متوسط سعر المتر',e:`متوسط ${R.length} قطع`,v:av,s:1,d:1});if(!ad)u=av;
+  const mx=Math.max(...R),mn=Math.min(...R);if(R.length<3)w.push('عدد القطع المقارنة قليل. ثلاث قطع فأكثر تعطي سعرًا أقوى.');if((mx-mn)/av>.3)w.push(`أسعار المقارنة متباعدة (من ${fm(mn)} إلى ${fm(mx)}). راجع نسب الأفضلية.`);
+  if(ad&&(ad>mx||ad<mn))w.push('السعر الذي اعتمدته خارج نطاق القطع المقارنة. اذكر السبب في تقريرك.')}
+ if(ad)S.push({t:'السعر الذي اعتمدته',e:'قرارك المهني',v:ad,d:1});
+ if(!A)return{need:'أدخل مساحة أرضك',S,w};
+ S.push({t:'قيمة الأرض',e:`${fm(A)} م² × ${fm(u)}`,v:A*u,s:1});return{v:A*u,l:'قيمة الأرض بالمقارنة',S,w,unit:u}},
+bld(o){const L0=N(o.la)*N(o.lp),ex=N(o.ext),L=L0-ex,D=depr(o),S=[],w=[],main=N(o.ba)*N(o.bc),I=sumRows(o.items,D.r);
+ if(!L0&&!main&&!I.neu)return{need:'أدخل مساحة الأرض والبناء وسعر المتر'};
+ if(L0)S.push({t:'قيمة الأرض',e:`${fm(N(o.la))} م² × ${fm(N(o.lp))}`,v:L0});
+ if(ex)S.push({t:'استهلاك خارجي على الأرض',e:'يُطرح من قيمة الأرض',v:-ex});
+ if(main)S.push({t:'البناء كأنه جديد',e:`${fm(N(o.ba))} م² × ${fm(N(o.bc))}`,v:main});
+ for(const i of I.L)S.push({t:i.x.n||'بند',e:`${fm(N(i.x.q))} × ${fm(N(i.x.p))}${i.x.nd?' (دون إهلاك)':''}`,v:i.t});
+ const neu=main+I.neu,net=main*(1-D.r)+I.net;
+ if(I.L.length)S.push({t:'تكلفة البناء الجديدة',e:'مجموع بنود البناء',v:neu});
+ if(D.r)S.push({t:'الإهلاك',e:`${fm(D.age)} ÷ ${fm(D.life)} سنة = ${pc(D.r)}`,v:net-neu});
+ if(D.age>=D.life)w.push('عمر البناء بلغ العمر الافتراضي، فأصبحت قيمة البناء صفرًا.');
+ S.push({t:'القيمة بطريقة التكلفة',e:'الأرض + البناء بعد الإهلاك',v:L+net,s:1});
+ const cost=profit(o,L+net,S),M=[{k:'cost',n:'التكلفة',v:cost}];
+ const sale=N(o.sale);if(sale){M.push({k:'sale',n:'بدل البيع',v:sale});S.push({t:'بدل البيع المسمى',e:'من العقد',v:sale,s:1});if(L0&&N(o.ba)&&sale>L)S.push({t:'سعر متر البناء ضمن بدل البيع',e:'(البدل − الأرض) ÷ مساحة البناء',v:(sale-L)/N(o.ba),d:1})}
+ const R=rentOf(o);if(R.g){const z=residual(R,L,N(o.rate)/100,D.life-D.age);S.push(...z.S);if(z.err)w.push(z.err);else M.push({k:'inc',n:'الدخل',v:z.v})}
+ let c=M.find(m=>m.k===o.pick)||M[0];if(o.aim==='fee')c=M.reduce((a,b)=>b.v>a.v?b:a);
+ return{v:c.v,l:o.aim==='fee'&&M.length>1?`لغايات الرسوم: الأعلى (${c.n})`:`القيمة بطريقة ${c.n}`.replace('بطريقة بدل','حسب بدل'),S,w,M,k:c.k,perB:N(o.ba)?c.v/N(o.ba):0}},
+apt(o){const a=N(o.a),T=N(o.T),D=depr(o),S=[],w=[];if(!a||!N(o.bc))return{need:'أدخل مساحة الشقة وتكلفة المتر'};if(!T)return{need:'أدخل مجموع مساحات كل الشقق في العمارة'};if(a>T)return{need:'مساحة الشقة أكبر من مجموع مساحات الشقق'};
+ const q=a/T,L=N(o.la)*N(o.lp),m=a*N(o.bc),own=sumRows(o.own,D.r),sh=sumRows(o.items,D.r);
+ S.push({t:'نسبة الشقة من العمارة',e:`${fm(a)} ÷ ${fm(T)} م²`,v:q*100,u:'%'});
+ if(L)S.push({t:'حصتها من الأرض',e:`${fm(L)} × ${pc(q)} (لا تُهلك)`,v:L*q});
+ S.push({t:'بناء الشقة وتشطيبها',e:`${fm(a)} م² × ${fm(N(o.bc))}`,v:m});
+ for(const i of own.L)S.push({t:i.x.n||'إضافة',e:`${fm(N(i.x.q))} × ${fm(N(i.x.p))}${i.x.nd?' (دون إهلاك)':''}`,v:i.t});
+ for(const i of sh.L)S.push({t:'حصتها من '+(i.x.n||'بند'),e:`${fm(i.t)} × ${pc(q)}${i.x.nd?' (دون إهلاك)':''}`,v:i.t*q});
+ const neu=m+own.neu+sh.neu*q,net=m*(1-D.r)+own.net+sh.net*q;S.push({t:'تكلفة الإنشاء الجديدة',e:'مجموع البنود دون الأرض',v:neu});
+ if(D.r)S.push({t:'الإهلاك',e:`${fm(D.age)} ÷ ${fm(D.life)} سنة = ${pc(D.r)}`,v:net-neu});
+ if(D.age>=D.life)w.push('عمر البناء بلغ العمر الافتراضي، فأصبحت قيمة الإنشاء صفرًا.');
+ if(!L)w.push('لم تُدخل الأرض، فالنتيجة لا تشمل حصة الشقة منها.');
+ S.push({t:'قيمة الشقة بالتكلفة',e:'حصة الأرض + الإنشاء بعد الإهلاك',v:L*q+net,s:1});const v=profit(o,L*q+net,S);return{v,l:'قيمة الشقة مع حصتها المشتركة',S,w,perB:v/a}},
+roof(o){const L=N(o.la)*N(o.lp),D=depr(o),I=sumRows(o.items,D.r),F=N(o.fl),X=N(o.ex),A=N(o.ra),S=[],w=[];
+ if(!L&&!I.net)return{need:'أدخل الأرض والأقسام المشتركة'};if(!F)return{need:'أدخل عدد الطوابق القائمة'};if(!A)return{need:'أدخل مساحة السطح'};
+ const fa=N(o.fa)||A;if(A>fa)return{need:'مساحة السطح أكبر من مساحة الطابق'};
+ const q=A/fa,n=F+X,P=L+I.net,fee=I.L.filter(i=>i.x.k==='eng'||i.x.k==='lic').reduce((s,i)=>s+i.n,0),rc=A*N(o.rc);
+ if(L)S.push({t:'قيمة الأرض',e:`${fm(N(o.la))} م² × ${fm(N(o.lp))}`,v:L});
+ for(const i of I.L)S.push({t:i.x.n||'بند',e:i.x.nd||!D.r?'دون إهلاك':`${fm(i.t)} بعد إهلاك ${pc(D.r)}`,v:i.n});
+ S.push({t:'قيمة الأقسام المشتركة',e:'الأرض + الخدمات المشتركة',v:P,s:1},{t:'نصيب الطابق الواحد',e:`${fm(P)} ÷ ${fm(n)} طوابق (القائمة + المسموحة)`,v:P/n});
+ if(q<1)S.push({t:'نصيب سطحك',e:`${fm(A)} ÷ ${fm(fa)} م² من الطابق`,v:P/n*q});
+ S.push({t:'كلفة أعمال السطح',e:`${fm(A)} م² × ${fm(N(o.rc))}`,v:rc},{t:'قيمة السطح القائم',e:'النصيب + كلفة السطح',v:P/n*q+rc,s:1});
+ const r={v:P/n*q+rc,l:'قيمة السطح القائم',S,w};
+ if(X){const u=(P-fee)/n*q,h=X*u+rc;S.push({t:'النصيب دون الترخيص والأتعاب',e:`(${fm(P)} − ${fm(fee)}) ÷ ${fm(n)}${q<1?` × ${pc(q)}`:''}`,v:u},{t:'قيمة حق الاعتلاء',e:`${fm(X)} طوابق × ${fm(u)} + ${fm(rc)}`,v:h,s:1});r.v2=h;r.l2='قيمة حق الاعتلاء';w.push('تأكد أن حق الاعتلاء ثابت في عقد البيع ومعاملة الإفراز والمخطط التنظيمي.')}
+ return r},
+inc(o){const R=rentOf(o),k=N(o.rate)/100,w=[];if(!R.g)return{need:'أدخل عدد الوحدات وإيجار الواحدة'};
+ if(o.how==='x'){const x=N(o.mul);if(!x)return{need:'أدخل المضاعف'};const S=R.S.filter(s=>s.v>=0&&!s.t.startsWith('صافي'));S.push({t:'قيمة العقار',e:`${fm(R.g)} × ${fm(x)}`,v:R.g*x,s:1});return{v:R.g*x,l:'القيمة بمضاعف الإيجار الإجمالي',S,w}}
+ if(!k)return{need:'أدخل نسبة العائد السنوي'};
+ if(o.how==='r'){if(!N(o.n))return{need:'أدخل العمر المتبقي للبناء'};const z=residual(R,N(o.lv),k,N(o.n));return z.err?{need:z.err,S:z.S}:{v:z.v,l:'القيمة بطريقة الدخل (الأرض منفصلة)',S:z.S,w}}
+ if(R.net<=0)return{need:'المصاريف أكبر من الدخل',S:R.S};
+ const S=[...R.S,{t:'قيمة العقار',e:`${fm(R.net)} ÷ ${pc(k)}`,v:R.net/k,s:1}];return{v:R.net/k,l:'القيمة بطريقة الدخل',S,w}}};
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cp=x=>JSON.parse(JSON.stringify(x));
+const YEAR=new Date().getFullYear();
+const T={land:['أرض','كم تساوي الأرض؟'],bld:['بناء','كم يساوي البناء مع أرضه؟'],apt:['شقة','كم تساوي الشقة؟'],roof:['سطح','كم يساوي السطح وحق الاعتلاء؟'],inc:['مؤجّر','كم يساوي العقار المؤجر؟']};
+const P={gar:['طابق كراجات','م²'],bas:['تسوية','م²'],str:['بيت الدرج','م²'],lift:['مصعد','عدد'],wall:['أسوار','م طولي'],well:['بئر ماء','عدد'],eng:['أتعاب هندسية','بند'],lic:['ترخيص','بند'],dig:['حفريات وإزالة أنقاض','بند'],fnd:['قواعد وتأسيس','بند'],srv:['اشتراك الخدمات','بند'],adm:['مصاريف إدارية','بند'],trs:['شرفة أو ترس','م²'],gdn:['حديقة','بند'],kit:['مطبخ','بند'],oth:['بند آخر','عدد']};
+const it=(k,q='',p='',x={})=>({k,n:P[k][0],q:String(q),p:String(p),...x});
+const shared=()=>[it('gar',500,200),it('str',350,250),it('lift',1,20000),it('wall',480,70),it('well',1,10000),it('eng',1,7500),it('lic',1,15000),it('dig',1,5000),it('fnd',1,25000),it('srv',1,5000)];
+const cmp=(n,p='',y='',l=1,s=1,f=1)=>({n,p:String(p),y:String(y),l,s,f});
+const rt=(n='وحدات',q='',p='')=>({n,q:String(q),p:String(p)});
+const EX={
+land:{area:'1000',year:'2018',inc:'20',im:'a',wl:'40',ws:'20',wf:'40',adopt:'',comps:[cmp('قطعة 1',120,2016,1.2,1,.75),cmp('قطعة 2',80,2015,.95,.8,1),cmp('قطعة 3',75,2014,1.05,.95,.95),cmp('قطعة 4',70,2013)]},
+bld:{la:'1008',lp:'130',ba:'575',bc:'150',age:'34',life:'50',items:[],ext:'',prof:'',sale:'175000',rent:[rt('إيجار المتر سنويًا',575,50)],per:'y',vac:'2',mnt:'2',tax:'15',exp:'',rate:'7',aim:'mkt',pick:'cost'},
+apt:{a:'120',T:'2250',bc:'300',la:'1500',lp:'100',age:'6',life:'50',own:[],items:shared(),prof:''},
+roof:{la:'1500',lp:'100',fl:'6',ex:'3',ra:'500',fa:'500',rc:'5',age:'6',life:'50',items:shared()},
+inc:{rent:[rt('محلات',5,12000),rt('استوديو صغير',10,3600),rt('استوديو كبير',10,4800)],per:'y',vac:'',mnt:'',tax:'',exp:'36000',how:'c',rate:'8',lv:'',n:'',mul:''}};
+const EMPTY={
+land:{...EX.land,area:'',year:String(YEAR),inc:'',comps:[1,2,3].map(i=>cmp('قطعة '+i))},
+bld:{...EX.bld,la:'',lp:'',ba:'',bc:'',age:'',sale:'',rent:[rt('وحدات مؤجرة')]},
+apt:{...EX.apt,a:'',T:'',bc:'',la:'',lp:'',age:'',items:[it('gar'),it('str'),it('lift',1),it('wall'),it('eng',1),it('lic',1)]},
+roof:{...EX.roof,la:'',lp:'',fl:'',ex:'',ra:'',fa:'',age:'',items:[it('gar'),it('str'),it('lift',1),it('wall'),it('eng',1),it('lic',1)]},
+inc:{...EX.inc,rent:[rt('محلات'),rt('شقق')],exp:'',vac:'2',mnt:'2',tax:'15',rate:'7',mul:''}};
+const REP=[['name','اسم العقار'],['town','المدينة أو القرية'],['hawd','الحوض'],['parcel','القطعة'],['who','طالب التخمين'],['by','اسم المخمّن']];
+let S={tab:'bld',cur:'دينار',m:cp(EX),isEx:{land:1,bld:1,apt:1,roof:1,inc:1},rep:{by:'إسلام إسماعيل دويكات'},cid:{},val:{}},res=null,open={};
+const KEY='takhmeen-v1',newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const store=()=>{if(!S.isEx[S.tab]&&!S.cid[S.tab])S.cid[S.tab]=newId();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const O=()=>S.m[S.tab];
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],O());
+const put=(p,v)=>{const a=p.split('.'),l=a.pop();a.reduce((o,k)=>o[k],O())[l]=v};
+const show=v=>{const n=N(v);return v===''||v==null?'':(String(v).trim().endsWith('.')||!n?String(v):n.toLocaleString('en-US',{maximumFractionDigits:6}))};
+const cur=()=>S.cur;
+// عناصر النموذج
+const F=(p,l,u='',o={})=>{const yr=o.y;return`<label class="f"><span>${l}</span><div class="in"><input id="f-${S.tab}-${p.replace(/\./g,'-')}" data-p="${p}" ${yr?'data-y="1"':''} inputmode="decimal" autocomplete="off" value="${esc(yr?get(p):show(get(p)))}" placeholder="${o.ph||''}"><small>${u}</small></div><span class="hint" data-h="${p}">${o.h||''}</span></label>`};
+const G=(t,b)=>`<section class="g"><h3>${t}</h3>${b}</section>`;
+const gr=(...a)=>`<div class="gr">${a.join('')}</div>`;
+const Dt=(k,t,b)=>`<details data-d="${k}" ${open[S.tab+k]?'open':''}><summary>${t}</summary><div>${b}</div></details>`;
+const seg=(p,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-seg="${p}" data-v="${v}" aria-pressed="${get(p)===v}">${l}</button>`).join('')}</div>`;
+const rows=(p,opts)=>`${get(p).map((x,i)=>`<div class="row"><div class="rh"><input id="r-${S.tab}-${p}-${i}" data-p="${p}.${i}.n" data-txt="1" aria-label="اسم البند" value="${esc(x.n)}"><button data-del="${p}.${i}" aria-label="حذف ${esc(x.n)}">×</button></div>${gr(F(`${p}.${i}.q`,p==='rent'?'العدد أو المساحة':'الكمية',P[x.k]?.[1]||''),F(`${p}.${i}.p`,p==='rent'?'إيجار الواحدة':'سعر الوحدة',cur()))}${p==='rent'?'':`<div class="rf"><label><input type="checkbox" id="nd-${S.tab}-${p}-${i}" data-nd="${p}.${i}" ${x.nd?'':'checked'}>يُخصم منه الإهلاك</label><b data-tot="${p}.${i}"></b></div>`}</div>`).join('')}<div class="chips">${opts.map(k=>`<button data-add="${p}" data-k="${k}">+ ${k==='rent'?'وحدات أخرى':P[k][0]}</button>`).join('')}</div>`;
+const landG=()=>G('الأرض',gr(F('la','المساحة','م²'),F('lp','سعر المتر',cur())));
+const ageG=()=>gr(F('age','عمر البناء أو سنة إنشائه','سنة',{y:1,ph:'مثال: 10 أو 1992'}),F('life','العمر الافتراضي','سنة',{h:'الشائع 50 سنة'}));
+const ded=()=>gr(F('vac','مخاطر عدم التأجير','%'),F('mnt','الصيانة','%'),F('tax','ضرائب ورسوم','%'),F('exp','مصاريف سنوية ثابتة',cur()));
+const ALL=['gar','bas','str','lift','wall','well','eng','lic','dig','fnd','srv','adm','trs','gdn','oth'],SH=['gar','str','lift','wall','well','eng','lic','dig','fnd','srv','oth'];
+const VIEW={
+land:()=>G('أرضك',gr(F('area','المساحة','م²'),F('year','سنة التخمين','',{y:1})))+G('قطع مباعة قريبة منها',O().comps.map((c,i)=>`<div class="row"><div class="rh"><input id="r-land-c-${i}" data-p="comps.${i}.n" data-txt="1" aria-label="اسم القطعة" value="${esc(c.n)}"><button data-del="comps.${i}" aria-label="حذف ${esc(c.n)}">×</button></div>${gr(F(`comps.${i}.p`,'سعر المتر',cur()),F(`comps.${i}.y`,'سنة البيع','',{y:1}))}${[['l','موقعها'],['s','ميلانها'],['f','شكلها']].map(([k,l])=>`<div class="st"><span>${l}</span><button data-step="${i}.${k}" data-by="-.05" aria-label="${l} أقل">−</button><output data-o="${i}.${k}"></output><button data-step="${i}.${k}" data-by=".05" aria-label="${l} أفضل">+</button></div>`).join('')}</div>`).join('')+`<div class="chips"><button data-add="comps">+ قطعة أخرى</button></div>`)
+ +G('تحديث السعر مع الزمن',seg('im',[['a','مبلغ لكل سنة'],['p','نسبة لكل سنة']])+F('inc','ارتفاع سعر المتر في السنة',O().im==='p'?'%':cur(),{h:'يُضاف عن كل سنة بين البيع والتخمين'}))
+ +Dt('w','السعر المعتمد وأوزان الصفات',F('adopt','سعر متر تعتمده أنت',cur(),{h:'اتركه فارغًا لاعتماد المتوسط',ph:'المتوسط'})+gr(F('wl','وزن الموقع','%'),F('ws','وزن الميلان','%'),F('wf','وزن الشكل','%'))),
+bld:()=>seg('aim',[['mkt','قيمة سوقية'],['fee','لغايات الرسوم']])+landG()+G('البناء',gr(F('ba','مساحة كل الطوابق','م²'),F('bc','تكلفة المتر جديدًا',cur()))+ageG())
+ +Dt('i',`بنود إضافية${O().items.length?` (${O().items.length})`:''}: كراج، مصعد، أسوار…`,rows('items',ALL))
+ +Dt('r','الإيجار، لحساب طريقة الدخل',seg('per',[['y','إيجار سنوي'],['m','إيجار شهري']])+rows('rent',['rent'])+'<br>'+ded()+F('rate','الفائدة السنوية','%'))
+ +Dt('s','بدل البيع، وربح المطور، والاستهلاك الخارجي',F('sale','بدل البيع المسمى في العقد',cur())+gr(F('prof','ربح المطور','%'),F('ext','استهلاك خارجي على الأرض',cur()))),
+apt:()=>G('الشقة',gr(F('a','مساحة الشقة','م²'),F('bc','تكلفة المتر مشطبًا',cur()))+F('T','مجموع مساحات كل الشقق في العمارة','م²',{h:'مثال: 5 طوابق × 450 م² = 2,250'})+ageG())+G('أرض العمارة',gr(F('la','المساحة','م²'),F('lp','سعر المتر',cur())))
+ +Dt('i',`الأقسام المشتركة للعمارة كاملة (${O().items.length})`,rows('items',SH))
+ +Dt('o',`إضافات خاصة بالشقة${O().own.length?` (${O().own.length})`:''}: ترس، مطبخ…`,rows('own',['trs','kit','oth']))+Dt('s','ربح المطور',F('prof','ربح المطور','%')),
+roof:()=>G('السطح',gr(F('ra','مساحة سطحك','م²'),F('fa','مساحة الطابق كاملًا','م²'),F('fl','الطوابق القائمة','طابق'),F('ex','طوابق مسموح إضافتها','طابق'))+F('rc','كلفة أعمال السطح للمتر',cur(),{h:'المعتمد في الدورة 5 دنانير للمتر'}))+G('أرض العمارة',gr(F('la','المساحة','م²'),F('lp','سعر المتر',cur()))+ageG())
+ +Dt('i',`الأقسام المشتركة للعمارة كاملة (${O().items.length})`,rows('items',SH)),
+inc:()=>G('الإيجارات',seg('per',[['y','إيجار سنوي'],['m','إيجار شهري']])+rows('rent',['rent']))+G('طريقة الحساب',seg('how',[['c','قسمة على العائد'],['r','فصل الأرض'],['x','مضاعف']])
+ +(O().how==='x'?F('mul','المضاعف','مرة',{h:'قيمة العقار = الإيجار السنوي الإجمالي × المضاعف'}):F('rate','العائد السنوي المطلوب','%')+(O().how==='r'?gr(F('lv','قيمة الأرض كاملة',cur()),F('n','العمر المتبقي للبناء','سنة')):'')))
+ +(O().how==='x'?'':G('المصاريف والخصومات',ded()))};
+function hints(){const o=O(),H=(p,t)=>{const e=document.querySelector(`[data-h="${p}"]`);if(e)e.textContent=t};
+ for(const k of['la','area'])if(k in o)H(k,N(o[k])?fm(N(o[k])/1000,3)+' دونم':'');
+ if('lp'in o)H('lp',N(o.lp)?`الدونم ${fm(N(o.lp)*1000)}`:'');
+ if('age'in o)H('age',N(o.age)&&N(o.age)<300?`أُنشئ نحو ${YEAR-Math.round(N(o.age))}`:'فارغ = بناء جديد');
+ document.querySelectorAll('[data-tot]').forEach(e=>{const x=get(e.dataset.tot),t=N(x.q)*N(x.p);e.textContent=t?fm(t)+' '+cur():''});
+ document.querySelectorAll('[data-o]').forEach(e=>{const v=get('comps.'+e.dataset.o),d=Math.round((v-1)*100);e.textContent=d?`${d>0?'أفضل':'أقل'} ${Math.abs(d)}%`:'مثل أرضك'})}
+function form(){$('form').innerHTML=`<div class="lead"><h2>${T[S.tab][1]}</h2><select class="sm" id="cur" aria-label="العملة">${['دينار','شيكل','دولار'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select><button class="sm" data-do="clear">جديد</button><button class="sm" data-do="ex">مثال</button></div>${S.isEx[S.tab]?'<p class="ex">هذه أرقام مثال من تمارين الدورة. عدّلها أو اضغط «جديد» وابدأ بعقارك.</p>':''}`+VIEW[S.tab]();
+ $('tabs').innerHTML=Object.keys(T).map(k=>`<button data-tab="${k}" aria-pressed="${k===S.tab}">${T[k][0]}</button>`).join('');$('pic').dataset.on=S.tab;
+ $('rep').innerHTML=REP.map(([k,l])=>`<label class="f"><span>${l}</span><div class="in"><input id="rep-${k}" data-rep="${k}" value="${esc(S.rep[k])}"></div></label>`).join('');hints();calc()}
+const val=s=>(s.u===undefined?fm(s.v,2):fm(s.v)+s.u);
+function calc(){const r=res=ENG[S.tab](O());let h;
+ if(r.v===undefined)h=`<div class="res"><p>${esc(r.need)}</p></div>`;
+ else{h=`<div class="res"><p>${esc(r.l)}</p><p class="num">${fm(r.v)} <small>${cur()}</small></p>${r.unit?`<p>المتر ${fm(r.unit)} ${cur()}</p>`:r.perB?`<p>المتر المبني ${fm(r.perB)} ${cur()}</p>`:''}${r.v2?`<div class="two"><p>${r.l2}</p><p class="num">${fm(r.v2)} <small>${cur()}</small></p></div>`:''}</div>`;
+  if(r.M?.length>1){const mx=Math.max(...r.M.map(m=>m.v));h+=`<div class="bars">${O().aim==='fee'?'تُعتمد القيمة الأعلى إذا كانت تعليمات الجهة تنص على ذلك.':'اضغط الطريقة التي تعتمدها:'}${r.M.map(m=>`<button data-pick="${m.k}" aria-pressed="${m.k===r.k}"><span><em style="font-style:normal">${m.n}</em>${fm(m.v)}</span><i style="width:${Math.max(2,m.v/mx*100)}%"></i></button>`).join('')}</div>`}}
+ h+=(r.w||[]).map(x=>`<p class="w">${esc(x)}</p>`).join('');
+ if(r.S?.length)h+=`<ol class="steps">${r.S.map(s=>`<li class="${s.s?'s':''}"><span>${esc(s.t)}</span><small>${esc(s.e)}</small><b>${val(s)}</b></li>`).join('')}</ol>`;
+ $('res').innerHTML=h;$('bl').textContent=r.v===undefined?r.need:r.l;$('bv').textContent=r.v===undefined?'':fm(r.v);
+ S.val[S.tab]=r.v??null;for(const b of['pdf','copy'])$(b).disabled=r.v===undefined;
+ store()}
+const fit=()=>$('pic').setAttribute('preserveAspectRatio','xMidYMax '+(innerWidth>700?'meet':'slice'));fit();addEventListener('resize',fit);
+let tt,undo;function toast(t,u){const e=$('toast');e.firstChild.textContent=t;e.lastChild.hidden=!u;undo=u;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,6000)}
+$('toast').lastChild.onclick=()=>{undo?.();$('toast').hidden=true};
+function go(t){if(!T[t]||t===S.tab)return;S.tab=t;form()}
+$('pic').onclick=e=>{const g=e.target.closest('[data-t]');if(g)go(g.dataset.t)};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)};
+const touched=()=>{if(S.isEx[S.tab]){S.isEx[S.tab]=0;document.querySelector('.ex')?.remove()}};
+$('form').addEventListener('input',e=>{const d=e.target.dataset;if(!d.p)return;touched();put(d.p,e.target.value);hints();calc()});
+$('form').addEventListener('change',e=>{const d=e.target.dataset;if(e.target.id==='cur'){S.cur=e.target.value;form();return toast('تغيّر اسم العملة فقط، دون تحويل الأرقام.')}if(d.nd){get(d.nd).nd=e.target.checked?0:1;touched();calc()}
+ if(d.p&&!d.txt){if(d.p==='age'&&N(e.target.value)>1800){const y=N(e.target.value),a=String(Math.max(0,YEAR-y));put('age',a);e.target.value=a;hints();calc();document.querySelector('[data-h=age]').textContent=`حُسب من سنة ${y}`}
+  else if(!d.y)e.target.value=show(e.target.value)}});
+$('form').addEventListener('toggle',e=>{if(e.target.dataset.d)open[S.tab+e.target.dataset.d]=e.target.open},true);
+$('form').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,was=cp(O()),wr={...S.rep},wid=S.cid[S.tab],wx=S.isEx[S.tab],tab=S.tab,back=()=>{S.m[tab]=was;S.cid[tab]=wid;S.isEx[tab]=wx;S.rep=wr;S.tab=tab;form()};
+ if(d.seg){put(d.seg,d.v);form()}
+ else if(d.step){const p='comps.'+d.step;put(p,Math.min(2,Math.max(.3,Math.round((get(p)+ +d.by)*100)/100)));touched();hints();calc()}
+ else if(d.add){touched();const L=O()[d.add];L.push(d.add==='comps'?cmp('قطعة '+(L.length+1)):d.add==='rent'?rt():it(d.k,['عدد','بند'].includes(P[d.k][1])?1:''));form();const z=$(`f-${S.tab}-${d.add}-${L.length-1}-${d.add==='comps'||O()[d.add][L.length-1].q?'p':'q'}`);z?.focus()}
+ else if(d.del){const[a,i]=d.del.split('.');touched();O()[a].splice(+i,1);form();toast('حُذف البند',back)}
+ else if(d.do){S.m[S.tab]=cp((d.do==='ex'?EX:EMPTY)[S.tab]);S.isEx[S.tab]=d.do==='ex'?1:0;if(d.do==='clear')S.rep={by:S.rep.by};S.cid[S.tab]=null;form();toast(d.do==='ex'?'وُضعت أرقام المثال':'النموذج فارغ الآن',back)}};
+$('res').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){O().pick=b.dataset.pick;O().aim='mkt';form()}};
+$('rep').oninput=e=>{S.rep[e.target.dataset.rep]=e.target.value;store()};
+$('bar').onclick=()=>$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const today=()=>{const d=new Date();return`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`};
+const title=()=>S.rep.name||[S.rep.town,S.rep.hawd&&'حوض '+S.rep.hawd,S.rep.parcel&&'قطعة '+S.rep.parcel].filter(Boolean).join('، ')||`${T[S.tab][0]} ${today()}`;
+const meta=()=>REP.filter(([k])=>S.rep[k]).map(([k,l])=>`${l}: ${S.rep[k]}`);
+$('copy').onclick=async()=>{const r=res;const t=[`تقدير قيمة ${T[S.tab][0]} بتاريخ ${today()}`,...meta(),'',...r.S.map(s=>`${s.t}${s.e?` (${s.e})`:''}: ${val(s)}`),'',`${r.l}: ${fm(r.v)} ${cur()}`,...(r.v2?[`${r.l2}: ${fm(r.v2)} ${cur()}`]:[])].join('\n').replace(/[\u2066\u2069]/g,'');
+ try{if(window.AndroidBridge?.copy)AndroidBridge.copy(t);else await navigator.clipboard.writeText(t);toast('نُسخ التخمين مع خطواته')}catch{toast('لم يسمح الجهاز بالنسخ')}};
+// تقرير PDF: نفس إطار تقارير التطبيق وختمها (madani/pdfkit.js)
+function pages(){const W=mm(210),H=mm(297),R=W-mm(14),L=mm(14),B=H-mm(16),pg=[],r=res,ex=S.isEx[S.tab];let c,y;
+ const F=(v,w=500,f=AF)=>`${w} ${mm(v)}px ${f}`;
+ const add=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;c=k.getContext('2d');frameHeader(c,W,'تقرير تخمين عقاري',`${ex?'أرقام مثال من تمارين الدورة':title()} · ${today()}`,ex?'مثال تدريبي':'تقدير حسابي');y=mm(40);pg.push(k)};
+ const T2=(t,x,f,col=INK,a='right')=>txt(c,t,x,y,f,col,a);
+ const wrap=(t,f,w)=>{c.font=f;const o=[];let l='';for(const p of t.split(' ')){const z=l?l+' '+p:p;if(c.measureText(z).width>w&&l){o.push(l);l=p}else l=z}o.push(l);return o};
+ const room=h=>{if(y+h>B)add()};
+ add();
+ const M=ex?[]:meta();for(let i=0;i<M.length;i+=2){T2(M[i],R,F(4));if(M[i+1])T2(M[i+1],W/2,F(4));y+=mm(7)}
+ y+=mm(1);const bh=mm(r.v2?42:24);rr(c,L,y,R-L,bh,mm(3));const g=c.createLinearGradient(0,y,0,y+bh);g.addColorStop(0,'#17613f');g.addColorStop(1,GREEN_D);c.fillStyle=g;c.fill();c.strokeStyle=GOLD;c.lineWidth=mm(.6);c.stroke();
+ const top=y,bx=(l,v,o)=>{txt(c,l,R-mm(6),top+mm(o),F(4.2),'#fff6d6');txt(c,`${fm(v)} ${cur()}`,R-mm(6),top+mm(o+9),F(8,700,TF),'#f3dc93')};bx(r.l,r.v,6.5);if(r.v2)bx(r.l2,r.v2,25);y+=bh+mm(9);
+ if(r.M?.length>1){T2('مقارنة الطرق',R,F(5.2,700,TF),GREEN_D);y+=mm(7);const mx=Math.max(...r.M.map(m=>m.v));for(const m of r.M){T2(m.n,R,F(4,m.k===r.k?700:500));T2(fm(m.v),L,F(4,m.k===r.k?700:500),INK,'left');const w=mm(110)*m.v/mx;c.fillStyle=m.k===r.k?GREEN:GOLD_L;c.fillRect(R-mm(28)-w,y-mm(1.5),w,mm(3));y+=mm(7)}y+=mm(3)}
+ T2('خطوات الحساب',R,F(5.2,700,TF),GREEN_D);y+=mm(4);
+ for(const s of r.S){const e=s.e?wrap(s.e,F(3.4),mm(125)):[],h=mm(8+e.length*4.8);room(h);if(s.s){c.fillStyle='#f3ead2';c.fillRect(L,y,R-L,h)}y+=mm(4.2);T2(s.t,R-mm(1.5),F(4,s.s?700:500));T2(val(s),L+mm(1.5),F(4,s.s?700:500),INK,'left');for(const l of e){y+=mm(4.8);T2(l,R-mm(1.5),F(3.4),'#5d6458')}y+=mm(3.8);c.fillStyle=s.s?GOLD:'#e2cf98';c.fillRect(L,y,R-L,s.s?3:1)}
+ if(r.w?.length){room(mm(16));y+=mm(8);T2('ملاحظات',R,F(5,700,TF),GREEN_D);for(const w of r.w)for(const l of wrap('• '+w,F(3.8),R-L)){room(mm(7));y+=mm(6.4);T2(l,R,F(3.8))}}
+ if(!ex){room(mm(50));y+=mm(8);txt(c,'الرأي النهائي للمخمّن',R,y,F(4.2,700),GREEN_D);if(S.rep.by)txt(c,S.rep.by,R,y+mm(7),F(4.2),INK);drawStamp(c,L+mm(22),y+mm(19),mm(19))}
+ pg.forEach((k,i)=>txt(k.getContext('2d'),`${i+1} / ${pg.length}`,W/2,H-mm(9.5),F(3.2),'#5d6458','center'));return pg}
+function mkPdf(pg){const enc=new TextEncoder(),parts=[],off=[];let n=0;const w=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);n+=b.length},ob=(i,f)=>{off[i]=n;w(i+' 0 obj\n');f();w('\nendobj\n')};
+ w('%PDF-1.4\n');ob(1,()=>w('<</Type/Catalog/Pages 2 0 R>>'));ob(2,()=>w(`<</Type/Pages/Count ${pg.length}/Kids[${pg.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+ pg.forEach((k,i)=>{const a=3+i*3,j=Uint8Array.from(atob(k.toDataURL('image/jpeg',.9).split(',')[1]),c=>c.charCodeAt(0)),s='q 595 0 0 842 0 0 cm /I Do Q';
+  ob(a,()=>w(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${a+1} 0 R/Resources<</XObject<</I ${a+2} 0 R>>>>>>`));ob(a+1,()=>w(`<</Length ${s.length}>>stream\n${s}\nendstream`));
+  ob(a+2,()=>{w(`<</Type/XObject/Subtype/Image/Width ${k.width}/Height ${k.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`);w(j);w('\nendstream')})});
+ const x=n,c=3+pg.length*3;w(`xref\n0 ${c}\n0000000000 65535 f \n`);for(let i=1;i<c;i++)w(String(off[i]).padStart(10,'0')+' 00000 n \n');w(`trailer<</Size ${c}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+$('pdf').onclick=async()=>{try{await Promise.all(['500 20px "IBM Plex Sans Arabic"','700 20px "IBM Plex Sans Arabic"','700 20px "Reem Kufi"'].map(f=>document.fonts.load(f,'تخمين')));const b=mkPdf(pages()),name='تخمين - '+title().replace(/[\\/:*?"<>|]+/g,'-').slice(0,60)+'.pdf';
+ if(window.AndroidBridge?.saveFile){const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});AndroidBridge.saveFile(name,d,'application/pdf')}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}toast('حُفظ التقرير PDF في التنزيلات')}catch(e){toast('تعذّر إنشاء التقرير: '+(e.message||e))}};
+{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o?.m&&T[o.tab])S={...S,...o,m:{...S.m,...o.m}};form()}
+window.__t={pages};
+}</script></body></html>

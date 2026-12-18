@@ -1,0 +1,15 @@
+/* هوية «المهندس إسلام»: أخضر داكن وذهبي وعاجي من theme.css */
+html[data-tool="bunyan"]{--g:var(--am-green-800);--g2:var(--am-green-700);--gold:var(--am-gold-500);--bg:var(--am-ivory);--card:var(--am-card);--ink:var(--am-ink);--sub:var(--am-muted);--line:var(--am-line);--soft:#f3ead2;--main:var(--am-green-600);--goldt:var(--am-gold-700);--band:#f0cf6a;--red:#a3341f;--wb:#fbf0d2;--t:var(--am-title)}
+html[data-tool="bunyan"] body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+h1,h2,h3,h4,.brand b{color:var(--am-green-800)}.sheet>header h2{color:#f3dc93}h1,h2,h3,h4,dd,.big,.sum strong,.sec header b{font-weight:700}
+.card,.stage{border:1.5px solid var(--am-line);border-radius:18px;box-shadow:0 10px 22px -16px rgba(8,42,27,.5),inset 0 1px 0 #fff}
+input:not([type=radio],[type=checkbox]),select{background:#fffdf6;border-color:var(--am-line);border-radius:12px}
+.btn,.seg label{border-radius:999px}.btn.gold{background:var(--am-gold-grad);color:#4a2e00}.btn.solid,.seg .on,.chips [aria-pressed=true]{background:var(--am-btn);color:#fff6d6;border-color:var(--am-gold-500);box-shadow:0 0 0 1px var(--am-gold-400)}
+.btn.ghost{background:#fffaf0;border-color:var(--am-gold-500);color:var(--am-green-800)}.stage.done .n{background:var(--am-btn);border-color:var(--am-gold-500)}
+/* الشريط الموحد ثابت فوق؛ وتحته شريط الشاشات */
+.brand{display:none}.top{top:calc(58px + env(safe-area-inset-top,0px));background:var(--am-ivory);color:var(--am-ink);border-bottom:1.5px solid var(--am-line)}.top .wrap{min-height:58px}
+.proj{flex:1 1 auto;justify-content:flex-end}.proj select{background:#fffdf6;color:var(--am-green-800);border-color:var(--am-line);font-weight:700}.proj .icon{color:var(--am-green-800)}
+.top nav{margin-inline:0}.top nav button{color:var(--am-green-800);border-radius:999px;font-weight:700}.top nav [aria-current]{background:var(--am-btn);color:#fff6d6}
+.hero,.totals{background:linear-gradient(180deg,#155a3a,#0c3b26)}.totals{top:calc(118px + env(safe-area-inset-top,0px))}html{scroll-padding-top:245px}
+.toast{background:var(--am-green-900)}
+@media(max-width:820px){.top nav{background:var(--am-green-800)}.top nav button{color:#e7efe1;border-radius:14px;font-weight:500}.top nav [aria-current]{background:#ffffff1f;color:#f3dc93}.proj{justify-content:space-between}.proj select{max-width:none;flex:1}.totals{top:calc(58px + env(safe-area-inset-top,0px))}html{scroll-padding-top:190px}}

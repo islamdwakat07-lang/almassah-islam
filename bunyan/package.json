@@ -1,0 +1,19 @@
+{
+  "name": "bunyan-palestine",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "build:app": "node build.mjs --app"
+  },
+  "dependencies": {
+    "@fontsource-variable/alexandria": "^5.3.1",
+    "@fontsource-variable/cairo": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "type": "module",
+  "private": "true"
+}

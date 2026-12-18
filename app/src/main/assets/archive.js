@@ -43,6 +43,10 @@
       const r = d.rep || {}, kind = { land: "أرض", bld: "بناء", apt: "شقة", roof: "سطح", inc: "عقار مؤجّر" }[k] || "عقار";
       return { id: d.cid[k], title: "تخمين " + kind + " – " + (r.name || [r.town, r.hawd && "حوض " + r.hawd, r.parcel && "قطعة " + r.parcel].filter(Boolean).join(" – ") || "بدون اسم"), sub: "القيمة " + Math.round(d.val[k]).toLocaleString("en-US") + " " + (d.cur || "") };
     } },
+    "bunyan-v1": { name: "حاسبة بناء جديد", img: "img/t-bunyan.png", href: "bunyan/index.html", info(d) {
+      const p = d.project; if (!d.touched || !p || !p.id) return null;
+      return { id: p.id, title: "بناء – " + [p.name, p.city].filter(Boolean).join(" – "), sub: "التكلفة " + fmt(Math.round(d.est)) + " ₪ · " + fmt(p.area) + " م²" };
+    } },
     "cad-v1": { name: "أوتوكاد", img: "img/c-cad.jpg", href: "cad/index.html", info(d) {
       if (!d.name || !Array.isArray(d.ents) || !d.ents.length) return null;
       return { id: d.name + "|" + (d.t || ""), title: d.name, sub: d.ents.length + " عنصر" };

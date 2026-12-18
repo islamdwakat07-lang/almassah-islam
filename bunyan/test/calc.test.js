@@ -1,0 +1,30 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { num, summarize, lineTotal } from '../src/lib/calc.js';
+import { newProject, cleanDb, exampleProject, applyPreset } from '../src/lib/store.js';
+import { STAGES, PHASES } from '../src/data/stages.js'; import { COST_ITEMS, UNITS } from '../src/data/costItems.js';
+const T = '2026-12-18', S = (p) => summarize(p, T), L = (p, k) => S(p).lines.find((l) => l.id === k);
+const finite = (o) => JSON.stringify(o, (k, v) => { if (typeof v === 'number') assert.ok(Number.isFinite(v), k); return v; });
+test('كل مرحلة من الـ 22 لها بند، والوحدات معروفة', () => { assert.equal(STAGES.length, 22); for (const s of STAGES) assert.ok(COST_ITEMS.some((c) => c.st === s.id && c.sec === s.ph), s.name); for (const c of COST_ITEMS) { assert.ok(UNITS.includes(c.unit)); assert.ok(PHASES.some((p) => p.id === c.sec)); } });
+test('الكمية × السعر', () => { assert.equal(lineTotal('٢٫٥', '2,900'), 7250); assert.equal(lineTotal('', 5), 0); assert.equal(lineTotal('abc', 5), 0); });
+test('الإجمالي = مجموع الأقسام = مجموع البنود المفعّلة', () => { const s = S(newProject()); assert.equal(s.est, s.phases.reduce((t, p) => t + p.est, 0)); assert.equal(s.est, s.lines.filter((l) => l.on).reduce((t, l) => t + l.qty * l.price, 0)); console.log('الافتراضي', s.est, s.phases.map((p) => p.est)); });
+test('المساحة تغيّر المقترح ولا تمس المعدَّل يدوياً', () => { const p = newProject(); p.cost.plaster.qty = 400; assert.equal(L(p, 'permit').total, 9000); p.area = 200; assert.equal(L(p, 'plans').qty, 200); assert.equal(L(p, 'permit').total, 10000); assert.equal(L(p, 'plaster').qty, 400); p.cost.plaster.qty = null; assert.ok(L(p, 'plaster').qty > 600); });
+test('إلغاء البنود يخرج المرحلة من الحساب', () => { const p = newProject(), a = S(p); p.cost.dig.on = false; const b = S(p); assert.equal(a.est - b.est, 270 * 12); assert.equal(b.activeCount, 21); });
+test('بند مضاف', () => { const p = newProject(), a = S(p).est; p.extra.push({ id: 'x', sec: 'mep', name: 'كاميرا', unit: 'حبة', qty: 4, price: 250, on: true }); assert.equal(S(p).est - a, 1000); });
+test('نوع البناء والواجهة', () => { const p = newProject({ type: 'skeleton', facade: 'block' }); const s = S(p); assert.equal(s.phases[2].est + s.phases[3].est, 0); assert.ok(p.cost.ext_paint.on && !p.cost.stone.on); p.type = 'finishing'; applyPreset(p); assert.equal(S(p).phases[1].est, 0); });
+test('لا قسمة على صفر', () => { const p = newProject({ area: '' }); for (const k in p.cost) p.cost[k].on = false; const s = S(p); finite(s); assert.equal(s.est, 0); assert.equal(s.progress, 0); assert.equal(s.current, null); });
+test('أسعاري المحفوظة حسب المستوى', () => { const p = newProject({ prices: { stone: 90, 'tiles:mid': 130, 'tiles:lux': 999, junk: 1 } }); assert.equal(p.prices.junk, undefined); assert.equal(S(p).lines.filter((l) => ['stone', 'tiles'].includes(l.id)).map((l) => l.price).join(), '90,130'); });
+test('ترقية بيانات النسخة السابقة', () => { const d = cleanDb({ v: 1, rates: {}, currency: '₪', projects: [{ name: 'قديم', area: 150, type: 'skeleton', stages: { 1: { status: 'done', weight: 1, items: [{ id: 'd0', text: 'أ', done: true }] } }, expenses: [{ stageId: 4, item: 'حفر', amount: 900, date: '2026-12-01' }] }] }); const p = d.projects[0], s = S(p); assert.equal(s.spent, 900); assert.equal(s.stages[0].status, 'done'); assert.equal(s.phases[3].est, 0); finite(s); });
+test('التصدير ثم الاستيراد بلا فقد', () => { const p = exampleProject(); p.cost.dig.qty = 0; p.extra.push({ id: 'x', sec: 'fin', name: 'ن', unit: 'حبة', qty: 2, price: 3, on: false }); const d = cleanDb({ projects: [p], prices: { stone: 70 } }); assert.deepEqual(cleanDb(JSON.parse(JSON.stringify(d))), d); assert.equal(d.projects[0].cost.dig.qty, 0); assert.equal(num(-1), 0); });
+
+import { geometry } from '../src/lib/geometry.js';
+test('بيت 12 × 15: المحيط والأعمدة والواجهات', () => { const p = newProject({ perimeter: 54, height: 3, openings: 27 }), g = geometry(p); assert.ok(Math.abs(g.width - 12) < 1e-9 && Math.abs(g.length - 15) < 1e-9); assert.equal(g.columns, 20); assert.equal(g.facade, 135); assert.equal(g.blocksOut, 1755); assert.equal(L(p, 'stone').qty, 135); assert.equal(L(p, 'parapet').qty, 54); assert.equal(L(p, 'c_conc').qty, 8); assert.equal(L(p, 'c_steel').qty, 1.1); assert.equal(L(p, 'alum').qty, 27); });
+test('محيط أطول لنفس المساحة يزيد الواجهات والأعمدة', () => { const a = geometry(newProject({ perimeter: 54 })), b = geometry(newProject({ perimeter: 72 })); assert.ok(b.facade > a.facade && b.columns > a.columns); });
+test('قياسات شاذة', () => { for (const x of [{ area: 0 }, { perimeter: 0 }, { perimeter: 10 }, { spacing: 0 }, { openings: 9999 }, { height: 0 }, { perimeter: 5000 }]) { const s = S(newProject(x)); finite(s.geo); finite(s); assert.ok(s.lines.every((l) => l.total >= 0)); } assert.ok(geometry(newProject({ perimeter: 10 })).badPerimeter); });
+test('البنود المنفصلة لا تُحسب مرتين لمن عدّل القديم', () => { const p = JSON.parse(JSON.stringify(newProject())); for (const k of ['c_conc', 'c_steel', 'block_ext']) delete p.cost[k]; p.cost.s_conc.qty = 60; const q = cleanDb({ projects: [p] }).projects[0]; assert.equal(q.cost.c_conc.on, false); assert.equal(q.cost.c_steel.on, true); });
+import { mergeArchived } from '../src/lib/store.js';
+test('الأرشيف يعيد مشروعاً واحداً ولا يمس غيره', () => {
+  const a = newProject({ name: 'أ' }), b = newProject({ name: 'ب' }), all = { v: 2, projects: [a, b], activeId: b.id, prices: {} };
+  const old = { ...a, name: 'أ قديم' }; let d = mergeArchived(all, { project: old }); assert.deepEqual(d.projects.map((p) => p.name), ['أ قديم', 'ب']); assert.equal(d.activeId, a.id);
+  const gone = newProject({ name: 'محذوف' }); d = mergeArchived(all, { project: gone }); assert.equal(d.projects.length, 3); assert.equal(d.activeId, gone.id);
+  d = mergeArchived(all, null); assert.deepEqual(d.projects.map((p) => p.name), ['أ']); assert.equal(mergeArchived(null, null).projects.length, 1);
+});
